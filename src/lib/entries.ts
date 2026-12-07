@@ -36,14 +36,9 @@ export function entriesToText(entries: Entry[]): string {
         e.body,
       ]
         .filter((line, i) => i !== 2 || line)
-        .join("
-"),
+        .join("\n"),
     )
-    .join("
-
-────────────
-
-");
+    .join("\n\n────────────\n\n");
 }
 
 export const WRITING_PROMPTS = [
