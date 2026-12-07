@@ -1,0 +1,73 @@
+import { describe, expect, it, vi } from "vitest";
+import type { Entry } from "@/lib/entries";
+import { createNewEntrySaver, type NewEntryDraft } from "@/lib/new-entry-saver";
+
+const baseDraft: NewEntryDraft = {
+  type: "poem",
+  title: "Night rain",
+  body: "The window keeps the rain",
+  mood: "calm",
+  tags: [],
+  is_favorite: false,
+};
+
+function makeEntry(overrides: Partial<Entry> = {}): Entry {
+  return {
+    id: "entry-1",
+    user_id: "user-1",
+    type: "poem",
+    title: "Night rain",
+    body: "The window keeps the rain",
+    mood: "calm",
+    tags: [],
+    is_favorite: false,
+    created_at: "2026-12-07T10:00:00.000Z",
+    updated_at: "2026-12-07T10:00:00.000Z",
+    ...overrides,
+  };
+}
+
+describe("new entry autosave", () => {
+  it("does not create an entry while the title and text are empty", async () => {
+    const create = vi.fn(async () => makeEntry());
+    const update = vi.fn(async () => makeEntry());
+    const save = createNewEntrySaver({ create, update });
+
+    await save({ ...baseDraft, title: "  ", body: "\n", mood: "hopeful" });
+
+    expect(create).not.toHaveBeenCalled();
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it("creates once and sends rapid mood, type, and tag changes to the same entry", async () => {
+    let finishCreate: ((entry: Entry) => void) | undefined;
+    const create = vi.fn(
+      () =>
+        new Promise<Entry>((resolve) => {
+          finishCreate = resolve;
+        }),
+    );
+    const update = vi.fn(async (id: string, patch: Partial<NewEntryDraft>) =>
+      makeEntry({ id, ...patch }),
+    );
+    const save = createNewEntrySaver({ create, update });
+
+    const saves = [
+      save(baseDraft),
+      save({ ...baseDraft, mood: "hopeful" }),
+      save({ ...baseDraft, type: "journal" }),
+      save({ ...baseDraft, tags: ["night"] }),
+    ];
+
+    await vi.waitFor(() => expect(create).toHaveBeenCalledTimes(1));
+    finishCreate?.(makeEntry());
+    await Promise.all(saves);
+
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(update).toHaveBeenCalledTimes(3);
+    expect(update.mock.calls.every(([id]) => id === "entry-1")).toBe(true);
+    expect(update).toHaveBeenNthCalledWith(1, "entry-1", expect.objectContaining({ mood: "hopeful" }));
+    expect(update).toHaveBeenNthCalledWith(2, "entry-1", expect.objectContaining({ type: "journal" }));
+    expect(update).toHaveBeenNthCalledWith(3, "entry-1", expect.objectContaining({ tags: ["night"] }));
+  });
+});

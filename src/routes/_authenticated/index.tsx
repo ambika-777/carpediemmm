@@ -350,7 +350,7 @@ function EntryCard({
 }) {
   const preview =
     entry.type === "poem"
-      ? entry.body.split("\n").slice(0, 4).join("\n")
+      ? entry.body.split("\n").slice(0, 2).join("\n")
       : entry.body.slice(0, 180) + (entry.body.length > 180 ? "…" : "");
 
   return (
@@ -379,7 +379,7 @@ function EntryCard({
           {preview && (
             <p
               className={`mt-2.5 text-sm text-muted-foreground ${
-                entry.type === "poem" ? "poem-text line-clamp-4" : "journal-text line-clamp-3"
+                entry.type === "poem" ? "poem-text line-clamp-2" : "journal-text line-clamp-3"
               }`}
             >
               {preview}

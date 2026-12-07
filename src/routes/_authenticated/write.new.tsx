@@ -1,7 +1,8 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { useRef } from "react";
+import { useState } from "react";
 import { createEntry, updateEntry, type EntryType } from "@/lib/entries";
+import { createNewEntrySaver } from "@/lib/new-entry-saver";
 import { EntryEditor } from "@/components/EntryEditor";
 
 export const Route = createFileRoute("/_authenticated/write/new")({
@@ -30,39 +31,19 @@ export const Route = createFileRoute("/_authenticated/write/new")({
 function NewEntryPage() {
   const { type, prompt } = Route.useSearch();
   const queryClient = useQueryClient();
-  const navigate = useNavigate();
-  const createdIdRef = useRef<string | null>(null);
 
   const initialType: EntryType = type ?? "poem";
 
-  async function handleSave(draft: {
-    type: EntryType;
-    title: string;
-    body: string;
-    mood: string | null;
-    tags: string[];
-    is_favorite: boolean;
-  }) {
-    if (!createdIdRef.current) {
-      const created = await createEntry({
-        type: draft.type,
-        title: draft.title,
-        body: draft.body,
-        mood: draft.mood,
-        tags: draft.tags,
-      });
-      createdIdRef.current = created.id;
-      if (draft.is_favorite) {
-        await updateEntry(created.id, { is_favorite: true });
-      }
-      queryClient.invalidateQueries({ queryKey: ["entries"] });
-      navigate({ to: "/entry/$id", params: { id: created.id }, replace: true });
-      return created;
-    }
-    const updated = await updateEntry(createdIdRef.current, draft);
-    queryClient.invalidateQueries({ queryKey: ["entries"] });
-    return updated;
-  }
+  const [handleSave] = useState(() =>
+    createNewEntrySaver({
+      create: createEntry,
+      update: updateEntry,
+      onSaved: (entry) => {
+        queryClient.setQueryData(["entries", entry.id], entry);
+        queryClient.invalidateQueries({ queryKey: ["entries"] });
+      },
+    }),
+  );
 
   return (
     <EntryEditor
