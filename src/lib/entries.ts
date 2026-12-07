@@ -18,12 +18,33 @@ export interface Entry {
 
 export const MOODS = [
   { value: "calm", label: "Calm" },
-  { value: "hopeful", label: "Hopeful" },
-  { value: "melancholy", label: "Melancholy" },
+  { value: "happy", label: "Happy" },
   { value: "restless", label: "Restless" },
-  { value: "grateful", label: "Grateful" },
-  { value: "dreamy", label: "Dreamy" },
+  { value: "sad", label: "Sad" },
+  { value: "heartbroken", label: "Heartbroken" },
+  { value: "hopeful", label: "Hopeful" },
 ] as const;
+
+export function entriesToText(entries: Entry[]): string {
+  return entries
+    .map((e) =>
+      [
+        e.title || "Untitled",
+        `${e.type === "poem" ? "Poem" : "Journal"} · ${formatEntryDate(e.created_at)}${e.mood ? ` · ${e.mood}` : ""}`,
+        e.tags.length ? e.tags.map((t) => `#${t}`).join(" ") : "",
+        "",
+        e.body,
+      ]
+        .filter((line, i) => i !== 2 || line)
+        .join("
+"),
+    )
+    .join("
+
+────────────
+
+");
+}
 
 export const WRITING_PROMPTS = [
   "Write about a sound you only hear late at night.",

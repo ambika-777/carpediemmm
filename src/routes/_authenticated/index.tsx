@@ -1,11 +1,13 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { Feather, LogOut, PenLine, RefreshCw, Search, Star } from "lucide-react";
+import { Download, Feather, LogOut, PenLine, RefreshCw, Search, Star } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import {
   entriesQueryOptions,
+  entriesToText,
+  MOODS,
   formatEntryDate,
   formatMonthGroup,
   getDailyPrompt,
@@ -54,6 +56,7 @@ function LibraryPage() {
 
   const [tab, setTab] = useState<FilterTab>("all");
   const [search, setSearch] = useState("");
+  const [moodFilter, setMoodFilter] = useState<string | null>(null);
   const [activeTag, setActiveTag] = useState<string | null>(null);
   const [promptOffset, setPromptOffset] = useState(0);
 
@@ -73,14 +76,15 @@ function LibraryPage() {
       if (tab === "poem" && e.type !== "poem") return false;
       if (tab === "journal" && e.type !== "journal") return false;
       if (tab === "favorites" && !e.is_favorite) return false;
+      if (moodFilter && e.mood !== moodFilter) return false;
       if (activeTag && !e.tags.includes(activeTag)) return false;
       if (q) {
-        const hay = `${e.title} ${e.body} ${e.mood ?? ""} ${e.tags.join(" ")}`.toLowerCase();
+        const hay = `${e.title} ${e.body}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [entries, tab, search, activeTag]);
+  }, [entries, tab, search, activeTag, moodFilter]);
 
   const journalGroups = useMemo(() => {
     const groups = new Map<string, Entry[]>();
@@ -102,6 +106,22 @@ function LibraryPage() {
     onError: () => toast.error("Could not update favourite."),
   });
 
+  function handleExport() {
+    if (entries.length === 0) {
+      toast.error("Nothing to export yet.");
+      return;
+    }
+    const blob = new Blob([entriesToText(entries)], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `quietleaf-${new Date().toISOString().slice(0, 10)}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   async function handleSignOut() {
     await queryClient.cancelQueries();
     queryClient.clear();
@@ -120,6 +140,10 @@ function LibraryPage() {
 
           <div className="flex items-center gap-2 sm:gap-3">
             <span className="hidden text-xs text-muted-foreground sm:inline">{user.email}</span>
+            <Button type="button" variant="ghost" size="sm" onClick={handleExport}>
+              <Download className="h-4 w-4" />
+              <span className="hidden sm:inline">Export all</span>
+            </Button>
             <Button asChild size="sm">
               <Link to="/write/new" search={{ type: undefined, prompt: undefined }}>
                 <PenLine className="h-4 w-4" />
@@ -199,10 +223,28 @@ function LibraryPage() {
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search titles, lines, moods…"
+                placeholder="Search titles and text…"
                 className="pl-8 text-sm"
               />
             </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="mr-1 text-xs text-muted-foreground">Mood:</span>
+            {[{ value: null, label: "Any" }, ...MOODS].map((m) => (
+              <button
+                key={m.label}
+                type="button"
+                onClick={() => setMoodFilter(m.value)}
+                className={
+                  moodFilter === m.value
+                    ? "rounded-full border border-primary/40 bg-accent px-2.5 py-0.5 text-xs font-medium text-foreground"
+                    : "rounded-full border border-transparent px-2.5 py-0.5 text-xs text-muted-foreground hover:bg-secondary hover:text-foreground"
+                }
+              >
+                {m.label}
+              </button>
+            ))}
           </div>
 
           {allTags.length > 0 && (
