@@ -9,6 +9,7 @@ const baseDraft: NewEntryDraft = {
   mood: "calm",
   tags: [],
   is_favorite: false,
+  is_draft: true,
 };
 
 function makeEntry(overrides: Partial<Entry> = {}): Entry {
@@ -21,6 +22,7 @@ function makeEntry(overrides: Partial<Entry> = {}): Entry {
     mood: "calm",
     tags: [],
     is_favorite: false,
+    is_draft: true,
     created_at: "2026-12-07T10:00:00.000Z",
     updated_at: "2026-12-07T10:00:00.000Z",
     ...overrides,
@@ -31,9 +33,11 @@ describe("new entry autosave", () => {
   it("does not create an entry while the title and text are empty", async () => {
     const create = vi.fn(async () => makeEntry());
     const update = vi.fn(async () => makeEntry());
-    const save = createNewEntrySaver({ create, update });
+    const saver = createNewEntrySaver({ create, update });
 
-    await save({ ...baseDraft, title: "  ", body: "\n", mood: "hopeful" });
+    const blank = { ...baseDraft, title: "  ", body: "\n", mood: "hopeful" };
+    await saver.save(blank);
+    await saver.finish(blank);
 
     expect(create).not.toHaveBeenCalled();
     expect(update).not.toHaveBeenCalled();
@@ -50,13 +54,13 @@ describe("new entry autosave", () => {
     const update = vi.fn(async (id: string, patch: Partial<NewEntryDraft>) =>
       makeEntry({ id, ...patch }),
     );
-    const save = createNewEntrySaver({ create, update });
+    const saver = createNewEntrySaver({ create, update });
 
     const saves = [
-      save(baseDraft),
-      save({ ...baseDraft, mood: "hopeful" }),
-      save({ ...baseDraft, type: "journal" }),
-      save({ ...baseDraft, tags: ["night"] }),
+      saver.save(baseDraft),
+      saver.save({ ...baseDraft, mood: "hopeful" }),
+      saver.save({ ...baseDraft, type: "journal" }),
+      saver.save({ ...baseDraft, tags: ["night"] }),
     ];
 
     await vi.waitFor(() => expect(create).toHaveBeenCalledTimes(1));
@@ -69,5 +73,22 @@ describe("new entry autosave", () => {
     expect(update).toHaveBeenNthCalledWith(1, "entry-1", expect.objectContaining({ mood: "hopeful" }));
     expect(update).toHaveBeenNthCalledWith(2, "entry-1", expect.objectContaining({ type: "journal" }));
     expect(update).toHaveBeenNthCalledWith(3, "entry-1", expect.objectContaining({ tags: ["night"] }));
+  });
+
+  it("marks the same entry as finished when Done is pressed", async () => {
+    const create = vi.fn(async () => makeEntry());
+    const update = vi.fn(async (id: string, patch: Partial<NewEntryDraft>) =>
+      makeEntry({ id, ...patch }),
+    );
+    const saver = createNewEntrySaver({ create, update });
+
+    await saver.save(baseDraft);
+    await saver.finish({ ...baseDraft, title: "Finished poem", is_draft: false });
+
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(update).toHaveBeenCalledWith(
+      "entry-1",
+      expect.objectContaining({ title: "Finished poem", is_draft: false }),
+    );
   });
 });

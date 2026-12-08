@@ -8,6 +8,7 @@ import {
   entryQueryOptions,
   formatEntryDate,
   updateEntry,
+  type EntryDraft,
 } from "@/lib/entries";
 import { EntryEditor } from "@/components/EntryEditor";
 import { Button } from "@/components/ui/button";
@@ -76,6 +77,19 @@ function EntryDetailPage() {
     return updated;
   }
 
+  async function handleDone(draft: EntryDraft) {
+    await handleSave({ ...draft, is_draft: false });
+    navigate({ to: "/", replace: true });
+  }
+
+  async function handleStartNew(draft: EntryDraft, nextMood: string | null) {
+    await handleSave(draft);
+    navigate({
+      to: "/write/new",
+      search: { type: "poem", prompt: undefined, mood: nextMood ?? undefined },
+    });
+  }
+
   async function handleDelete() {
     try {
       await deleteEntry(id);
@@ -98,9 +112,12 @@ function EntryDetailPage() {
           mood: entry.mood,
           tags: entry.tags,
           is_favorite: entry.is_favorite,
+          is_draft: entry.is_draft,
           created_at: entry.created_at,
         }}
         onSave={handleSave}
+        onDone={handleDone}
+        onStartNewPoem={handleStartNew}
         onDelete={handleDelete}
       />
     );

@@ -13,6 +13,8 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
+import { Route as AuthenticatedJournalRouteImport } from './routes/_authenticated/journal'
+import { Route as AuthenticatedPoemsRouteImport } from './routes/_authenticated/poems'
 import { Route as AuthenticatedEntryIdRouteImport } from './routes/_authenticated/entry.$id'
 import { Route as AuthenticatedWriteNewRouteImport } from './routes/_authenticated/write.new'
 
@@ -35,6 +37,16 @@ const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedJournalRoute = AuthenticatedJournalRouteImport.update({
+  id: '/journal',
+  path: '/journal',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPoemsRoute = AuthenticatedPoemsRouteImport.update({
+  id: '/poems',
+  path: '/poems',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedEntryIdRoute = AuthenticatedEntryIdRouteImport.update({
   id: '/entry/$id',
   path: '/entry/$id',
@@ -50,12 +62,16 @@ export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/journal': typeof AuthenticatedJournalRoute
+  '/poems': typeof AuthenticatedPoemsRoute
   '/entry/$id': typeof AuthenticatedEntryIdRoute
   '/write/new': typeof AuthenticatedWriteNewRoute
 }
 export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/journal': typeof AuthenticatedJournalRoute
+  '/poems': typeof AuthenticatedPoemsRoute
   '/': typeof AuthenticatedIndexRoute
   '/entry/$id': typeof AuthenticatedEntryIdRoute
   '/write/new': typeof AuthenticatedWriteNewRoute
@@ -65,20 +81,38 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/_authenticated/journal': typeof AuthenticatedJournalRoute
+  '/_authenticated/poems': typeof AuthenticatedPoemsRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/entry/$id': typeof AuthenticatedEntryIdRoute
   '/_authenticated/write/new': typeof AuthenticatedWriteNewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/reset-password' | '/entry/$id' | '/write/new'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/reset-password'
+    | '/journal'
+    | '/poems'
+    | '/entry/$id'
+    | '/write/new'
   fileRoutesByTo: FileRoutesByTo
-  to: '/auth' | '/reset-password' | '/' | '/entry/$id' | '/write/new'
+  to:
+    | '/auth'
+    | '/reset-password'
+    | '/journal'
+    | '/poems'
+    | '/'
+    | '/entry/$id'
+    | '/write/new'
   id:
     | '__root__'
     | '/_authenticated'
     | '/auth'
     | '/reset-password'
+    | '/_authenticated/journal'
+    | '/_authenticated/poems'
     | '/_authenticated/'
     | '/_authenticated/entry/$id'
     | '/_authenticated/write/new'
@@ -120,6 +154,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/journal': {
+      id: '/_authenticated/journal'
+      path: '/journal'
+      fullPath: '/journal'
+      preLoaderRoute: typeof AuthenticatedJournalRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/poems': {
+      id: '/_authenticated/poems'
+      path: '/poems'
+      fullPath: '/poems'
+      preLoaderRoute: typeof AuthenticatedPoemsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/entry/$id': {
       id: '/_authenticated/entry/$id'
       path: '/entry/$id'
@@ -138,12 +186,16 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedJournalRoute: typeof AuthenticatedJournalRoute
+  AuthenticatedPoemsRoute: typeof AuthenticatedPoemsRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedEntryIdRoute: typeof AuthenticatedEntryIdRoute
   AuthenticatedWriteNewRoute: typeof AuthenticatedWriteNewRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedJournalRoute: AuthenticatedJournalRoute,
+  AuthenticatedPoemsRoute: AuthenticatedPoemsRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedEntryIdRoute: AuthenticatedEntryIdRoute,
   AuthenticatedWriteNewRoute: AuthenticatedWriteNewRoute,

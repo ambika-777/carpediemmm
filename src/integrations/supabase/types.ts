@@ -19,6 +19,7 @@ export type Database = {
           body: string
           created_at: string
           id: string
+          is_draft: boolean
           is_favorite: boolean
           mood: string | null
           tags: string[]
@@ -32,6 +33,7 @@ export type Database = {
           body?: string
           created_at?: string
           id?: string
+          is_draft?: boolean
           is_favorite?: boolean
           mood?: string | null
           tags?: string[]
@@ -44,11 +46,34 @@ export type Database = {
           body?: string
           created_at?: string
           id?: string
+          is_draft?: boolean
           is_favorite?: boolean
           mood?: string | null
           tags?: string[]
           title?: string
           type?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      notebook_preferences: {
+        Row: {
+          created_at: string
+          page_style: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          page_style?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          page_style?: string
           updated_at?: string
           user_id?: string
         }

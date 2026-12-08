@@ -1,17 +1,8 @@
-import type { Entry, EntryType } from "@/lib/entries";
-
-export interface NewEntryDraft {
-  type: EntryType;
-  title: string;
-  body: string;
-  mood: string | null;
-  tags: string[];
-  is_favorite: boolean;
-}
+import { createEntry, updateEntry, type Entry, type EntryDraft } from "@/lib/entries";
 
 interface NewEntrySaverOptions {
-  create: (input: Omit<NewEntryDraft, "is_favorite">) => Promise<Entry>;
-  update: (id: string, patch: Partial<NewEntryDraft>) => Promise<Entry>;
+  create: (input: Omit<EntryDraft, "is_favorite">) => Promise<Entry>;
+  update: (id: string, patch: Partial<EntryDraft>) => Promise<Entry>;
   onSaved?: (entry: Entry) => void;
 }
 
@@ -23,7 +14,7 @@ export function createNewEntrySaver({ create, update, onSaved }: NewEntrySaverOp
   let entryId: string | null = null;
   let queue: Promise<Entry | void> = Promise.resolve();
 
-  return (draft: NewEntryDraft): Promise<Entry | void> => {
+  function enqueue(draft: EntryDraft): Promise<Entry | void> {
     const save = queue.catch(() => undefined).then(async () => {
       if (!entryId && !draft.title.trim() && !draft.body.trim()) return;
 
@@ -35,6 +26,7 @@ export function createNewEntrySaver({ create, update, onSaved }: NewEntrySaverOp
           body: draft.body,
           mood: draft.mood,
           tags: draft.tags,
+          is_draft: draft.is_draft,
         });
         entryId = created.id;
         saved = draft.is_favorite
@@ -50,5 +42,15 @@ export function createNewEntrySaver({ create, update, onSaved }: NewEntrySaverOp
 
     queue = save;
     return save;
+  }
+
+  return {
+    save: enqueue,
+    finish: (draft: EntryDraft) => enqueue({ ...draft, is_draft: false }),
   };
 }
+
+export const defaultNewEntrySaverOptions = {
+  create: createEntry,
+  update: updateEntry,
+};

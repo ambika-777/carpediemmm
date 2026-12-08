@@ -11,8 +11,7 @@ import { Label } from "@/components/ui/label";
 type AuthMode = "signin" | "signup" | "forgot";
 
 function safeRedirect(raw: unknown): string {
-  if (typeof raw !== "string" || !raw.startsWith("/") || raw.startsWith("//")) return "/write/new";
-  if (raw === "/" || raw.startsWith("/?")) return "/write/new";
+  if (typeof raw !== "string" || !raw.startsWith("/") || raw.startsWith("//")) return "/";
   return raw;
 }
 

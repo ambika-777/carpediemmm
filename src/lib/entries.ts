@@ -12,18 +12,30 @@ export interface Entry {
   mood: string | null;
   tags: string[];
   is_favorite: boolean;
+  is_draft: boolean;
   created_at: string;
   updated_at: string;
 }
 
-export const MOODS = [
-  { value: "calm", label: "Calm" },
+export type EntryDraft = Pick<
+  Entry,
+  "type" | "title" | "body" | "mood" | "tags" | "is_favorite" | "is_draft"
+>;
+
+export const PRIMARY_MOODS = [
   { value: "happy", label: "Happy" },
-  { value: "restless", label: "Restless" },
   { value: "sad", label: "Sad" },
-  { value: "heartbroken", label: "Heartbroken" },
-  { value: "hopeful", label: "Hopeful" },
+  { value: "melancholic", label: "Melancholic" },
 ] as const;
+
+export const MORE_MOODS = [
+  { value: "nostalgic", label: "Nostalgic" },
+  { value: "hopeful", label: "Hopeful" },
+  { value: "angry", label: "Angry" },
+  { value: "lonely", label: "Lonely" },
+] as const;
+
+export const MOODS = [...PRIMARY_MOODS, ...MORE_MOODS] as const;
 
 export function entriesToText(entries: Entry[]): string {
   return entries
@@ -88,13 +100,7 @@ export function entryQueryOptions(id: string) {
   });
 }
 
-export async function createEntry(input: {
-  type: EntryType;
-  title: string;
-  body: string;
-  mood: string | null;
-  tags: string[];
-}): Promise<Entry> {
+export async function createEntry(input: Omit<EntryDraft, "is_favorite">): Promise<Entry> {
   const {
     data: { user },
     error: authError,
@@ -110,6 +116,7 @@ export async function createEntry(input: {
       body: input.body,
       mood: input.mood,
       tags: input.tags,
+      is_draft: input.is_draft,
     })
     .select("*")
     .single();
@@ -119,7 +126,7 @@ export async function createEntry(input: {
 
 export async function updateEntry(
   id: string,
-  patch: Partial<Pick<Entry, "type" | "title" | "body" | "mood" | "tags" | "is_favorite">>,
+  patch: Partial<EntryDraft>,
 ): Promise<Entry> {
   const { data, error } = await supabase
     .from("entries")

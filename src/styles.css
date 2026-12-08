@@ -178,3 +178,28 @@
   white-space: pre-wrap;
   line-height: 1.8;
 }
+
+html[data-page-style="academic"] {
+  --font-reading: "Lora", Georgia, serif;
+}
+
+html[data-page-style="vintage"] {
+  --background: oklch(0.948 0.024 78);
+  --card: oklch(0.978 0.018 78);
+  --popover: oklch(0.978 0.018 78);
+  --secondary: oklch(0.914 0.029 76);
+  --muted: oklch(0.914 0.029 76);
+  --accent: oklch(0.902 0.035 70);
+  --font-reading: "Cormorant Garamond", Georgia, serif;
+}
+
+html[data-page-style="old-fashioned"] {
+  --background: oklch(0.91 0.035 82);
+  --card: oklch(0.949 0.029 82);
+  --popover: oklch(0.949 0.029 82);
+  --secondary: oklch(0.875 0.04 78);
+  --muted: oklch(0.875 0.04 78);
+  --accent: oklch(0.858 0.043 72);
+  --font-serif: "IM Fell English", Georgia, serif;
+  --font-reading: "IM Fell English", Georgia, serif;
+}
