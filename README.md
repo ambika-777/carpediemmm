@@ -1,6 +1,5 @@
 # Carpediemmm
 
-hey this is ambika, i love reading books, mainly fictions and writing, mainly poems and journal sometimes as well, and im 18
 
 This project was built with [Lovable](https://lovable.dev).
 
