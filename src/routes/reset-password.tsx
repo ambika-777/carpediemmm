@@ -9,10 +9,10 @@ import { Label } from "@/components/ui/label";
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
     meta: [
-      { title: "Reset password — Quietleaf" },
-      { name: "description", content: "Set a new password for your Quietleaf notebook." },
-      { property: "og:title", content: "Reset password — Quietleaf" },
-      { property: "og:description", content: "Set a new password for your Quietleaf notebook." },
+      { title: "Reset password — Lambent" },
+      { name: "description", content: "Set a new password for your Lambent notebook." },
+      { property: "og:title", content: "Reset password — Lambent" },
+      { property: "og:description", content: "Set a new password for your Lambent notebook." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

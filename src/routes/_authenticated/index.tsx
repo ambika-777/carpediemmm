@@ -34,9 +34,9 @@ export const Route = createFileRoute("/_authenticated/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(entriesQueryOptions),
   head: () => ({
     meta: [
-      { title: "Home — Quietleaf" },
+      { title: "Home — Lambent" },
       { name: "description", content: "Your private home for poems, journal entries, and drafts." },
-      { property: "og:title", content: "Home — Quietleaf" },
+      { property: "og:title", content: "Home — Lambent" },
       {
         property: "og:description",
         content: "Your private home for poems, journal entries, and drafts.",
@@ -129,7 +129,7 @@ function LibraryPage() {
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = `quietleaf-${new Date().toISOString().slice(0, 10)}.txt`;
+    anchor.download = `lambent-${new Date().toISOString().slice(0, 10)}.txt`;
     document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();
@@ -149,7 +149,7 @@ function LibraryPage() {
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-5 py-5">
           <Link to="/" className="flex items-center gap-2.5 text-foreground">
             <Feather className="h-5 w-5 text-primary" />
-            <span className="font-serif text-2xl font-medium tracking-tight">Quietleaf</span>
+            <span className="font-serif text-2xl font-medium tracking-tight">Lambent</span>
           </Link>
 
           <div className="flex items-center gap-2 sm:gap-3">
@@ -173,7 +173,7 @@ function LibraryPage() {
 
       <main className="mx-auto max-w-4xl px-5 py-10 sm:py-14">
         <section>
-          <p className="text-xs uppercase tracking-widest text-muted-foreground">Your quiet corner</p>
+          <p className="text-xs uppercase tracking-widest text-muted-foreground">Your space</p>
           <h1 className="mt-3 text-4xl font-medium tracking-tight text-foreground sm:text-5xl">
             Hello, {username}
           </h1>

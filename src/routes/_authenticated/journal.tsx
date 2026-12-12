@@ -6,9 +6,9 @@ export const Route = createFileRoute("/_authenticated/journal")({
   loader: ({ context }) => context.queryClient.ensureQueryData(entriesQueryOptions),
   head: () => ({
     meta: [
-      { title: "Journal — Quietleaf" },
+      { title: "Journal — Lambent" },
       { name: "description", content: "Your finished journal entries, grouped by month." },
-      { property: "og:title", content: "Journal — Quietleaf" },
+      { property: "og:title", content: "Journal — Lambent" },
       { property: "og:description", content: "Your finished journal entries, grouped by month." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

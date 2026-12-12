@@ -84,9 +84,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Quietleaf — Poetry & Journal" },
+      { title: "Lambent — Poetry & Journal" },
       { name: "description", content: "A private, paper-soft space for poems and journal entries." },
-      { property: "og:title", content: "Quietleaf — Poetry & Journal" },
+      { property: "og:title", content: "Lambent — Poetry & Journal" },
       { property: "og:description", content: "A private, paper-soft space for poems and journal entries." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

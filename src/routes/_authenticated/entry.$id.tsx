@@ -20,13 +20,13 @@ export const Route = createFileRoute("/_authenticated/entry/$id")({
     return entry;
   },
   head: ({ loaderData }) => {
-    const title = loaderData?.title ? `${loaderData.title} — Quietleaf` : "Notebook page — Quietleaf";
+    const title = loaderData?.title ? `${loaderData.title} — Lambent` : "Notebook page — Lambent";
     return {
       meta: [
         { title },
-        { name: "description", content: "A private poem or journal entry in Quietleaf." },
+        { name: "description", content: "A private poem or journal entry in Lambent." },
         { property: "og:title", content: title },
-        { property: "og:description", content: "A private poem or journal entry in Quietleaf." },
+        { property: "og:description", content: "A private poem or journal entry in Lambent." },
         { property: "og:type", content: "website" },
         { name: "twitter:card", content: "summary_large_image" },
       ],
@@ -160,6 +160,7 @@ function EntryDetailPage() {
       <article className="mx-auto max-w-2xl px-5 py-14 sm:py-20">
         <p className="text-xs uppercase tracking-widest text-muted-foreground">
           {entry.type === "poem" ? "Poem" : "Journal"} · {formatEntryDate(entry.created_at)}
+          {entry.updated_at !== entry.created_at && ` · edited ${formatEntryDate(entry.updated_at)}`}
           {entry.mood ? ` · ${entry.mood}` : ""}
         </p>
 

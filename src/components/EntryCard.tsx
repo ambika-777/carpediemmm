@@ -64,9 +64,7 @@ export function EntryCard({ entry }: { entry: Entry }) {
           </span>
         )}
         <p className="text-[11px] leading-relaxed text-muted-foreground">
-          Created {formatEntryDate(entry.created_at)}
-          <span aria-hidden="true"> · </span>
-          Edited {formatEntryDate(entry.updated_at)}
+          {formatEntryDate(entry.created_at)}{entry.updated_at !== entry.created_at && ` · edited ${formatEntryDate(entry.updated_at)}`}
         </p>
         {entry.tags.length > 0 && (
           <div className="mt-2 flex flex-wrap gap-2">

@@ -21,9 +21,9 @@ export const Route = createFileRoute("/auth")({
   }),
   head: () => ({
     meta: [
-      { title: "Sign in — Quietleaf" },
+      { title: "Sign in — Lambent" },
       { name: "description", content: "Sign in to your private poetry and journal space." },
-      { property: "og:title", content: "Sign in — Quietleaf" },
+      { property: "og:title", content: "Sign in — Lambent" },
       { property: "og:description", content: "Sign in to your private poetry and journal space." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -123,7 +123,7 @@ function AuthPage() {
           <div className="mx-auto mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-primary">
             <Feather className="h-5 w-5" />
           </div>
-          <h1 className="text-4xl font-medium tracking-tight text-foreground">Quietleaf</h1>
+          <h1 className="text-4xl font-medium tracking-tight text-foreground">Lambent</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Write how you feel. Never lose a poem.
           </p>

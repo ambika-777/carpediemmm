@@ -343,7 +343,7 @@ export function EntryEditor({
               A different feeling?
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-              Keep this poem and change its mood, or start a new poem?
+              This one already has a feeling. Want to take it somewhere new, or start fresh?
             </p>
             <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
               <Button
@@ -352,7 +352,7 @@ export function EntryEditor({
                 disabled={startingNew}
                 onClick={handleStartNew}
               >
-                {startingNew ? "Saving…" : "Start a new poem"}
+                {startingNew ? "Saving…" : "Write a new one"}
               </Button>
               <Button
                 type="button"
@@ -362,7 +362,16 @@ export function EntryEditor({
                   setPendingMood(null);
                 }}
               >
-                Keep this poem
+                Stick with this one
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => {
+                  setPendingMood(null);
+                }}
+              >
+                Don't change
               </Button>
             </div>
           </div>
