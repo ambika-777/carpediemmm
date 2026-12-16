@@ -202,7 +202,7 @@ function LibraryPage() {
               </Link>
             </Button>
             <Button asChild size="sm">
-              <Link to="/_authenticated/import">
+              <Link to="/import">
                 <Import className="h-4 w-4" />
                 <span className="hidden sm:inline">Import</span>
               </Link>

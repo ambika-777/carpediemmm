@@ -47,7 +47,7 @@ function ImportPage() {
         currentTitle = "";
         currentBodyLines = [];
         inBlock = false;
-      } else if (line.trim() === "") {
+      } else if (!inBlock && line.trim() === "") {
         // Skip empty lines while not in a block
         continue;
       } else {
@@ -117,7 +117,6 @@ function ImportPage() {
 
       if (error) throw error;
 
-      setShowConfirm(true);
       setText("");
       setBlocks([]);
       setBlockCount(0);
