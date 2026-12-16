@@ -3,7 +3,6 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Feather } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable/index";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -45,20 +44,25 @@ function AuthPage() {
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
       if (data.user) {
-        navigate({ to: safeRedirect(rawRedirect) as "/", replace: true });
+        const displayName = data.user.user_metadata.display_name;
+        if (!displayName || displayName.trim() === "") {
+          navigate({ to: "/welcome", replace: true });
+        } else {
+          navigate({ to: safeRedirect(rawRedirect) as "/", replace: true });
+        }
       }
     });
   }, [navigate, rawRedirect]);
 
   async function handleGoogle() {
-    const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin + "/auth",
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: window.location.origin + "/auth" },
     });
-    if (result.error) {
+    if (error) {
       toast.error("Google sign-in didn't work. Please try again.");
       return;
     }
-    if (result.redirected) return;
     navigate({ to: safeRedirect(rawRedirect) as "/", replace: true });
   }
 
@@ -90,7 +94,9 @@ function AuthPage() {
         const { data, error } = await supabase.auth.signUp({
           email: trimmedEmail,
           password,
-          options: { emailRedirectTo: window.location.origin },
+          options: {
+            emailRedirectTo: window.location.origin,
+          },
         });
         if (error) {
           toast.error(error.message);
@@ -120,10 +126,14 @@ function AuthPage() {
     <main className="flex min-h-screen items-center justify-center bg-background px-6 py-12">
       <div className="w-full max-w-sm">
         <div className="mb-10 text-center">
-          <div className="mx-auto mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-secondary text-primary">
-            <Feather className="h-5 w-5" />
-          </div>
-          <h1 className="text-4xl font-medium tracking-tight text-foreground">Lambent</h1>
+          <div className="flex items-center gap-2">
+              <img
+                src="/logo.png"
+                alt="Lambent"
+                className="h-[28px] w-auto"
+              />
+              <h1 className="text-4xl font-medium tracking-tight text-foreground">Lambent</h1>
+            </div>
           <p className="mt-2 text-sm text-muted-foreground">
             Write how you feel. Never lose a poem.
           </p>

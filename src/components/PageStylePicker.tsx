@@ -29,7 +29,7 @@ export function PageStylePicker() {
 
   return (
     <div className="flex flex-wrap items-center gap-2" aria-label="Page style">
-      <span className="mr-1 text-xs uppercase tracking-widest text-muted-foreground">
+      <span className="mr-1 text-xs text-muted-foreground">
         Page style
       </span>
       {PAGE_STYLES.map((style) => (

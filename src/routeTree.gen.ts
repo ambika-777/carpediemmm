@@ -13,8 +13,11 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
+import { Route as AuthenticatedImportRouteImport } from './routes/_authenticated/import'
 import { Route as AuthenticatedJournalRouteImport } from './routes/_authenticated/journal'
 import { Route as AuthenticatedPoemsRouteImport } from './routes/_authenticated/poems'
+import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
+import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
 import { Route as AuthenticatedEntryIdRouteImport } from './routes/_authenticated/entry.$id'
 import { Route as AuthenticatedWriteNewRouteImport } from './routes/_authenticated/write.new'
 
@@ -37,6 +40,11 @@ const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedImportRoute = AuthenticatedImportRouteImport.update({
+  id: '/import',
+  path: '/import',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedJournalRoute = AuthenticatedJournalRouteImport.update({
   id: '/journal',
   path: '/journal',
@@ -45,6 +53,16 @@ const AuthenticatedJournalRoute = AuthenticatedJournalRouteImport.update({
 const AuthenticatedPoemsRoute = AuthenticatedPoemsRouteImport.update({
   id: '/poems',
   path: '/poems',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedWelcomeRoute = AuthenticatedWelcomeRouteImport.update({
+  id: '/welcome',
+  path: '/welcome',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedEntryIdRoute = AuthenticatedEntryIdRouteImport.update({
@@ -62,16 +80,22 @@ export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/import': typeof AuthenticatedImportRoute
   '/journal': typeof AuthenticatedJournalRoute
   '/poems': typeof AuthenticatedPoemsRoute
+  '/settings': typeof AuthenticatedSettingsRoute
+  '/welcome': typeof AuthenticatedWelcomeRoute
   '/entry/$id': typeof AuthenticatedEntryIdRoute
   '/write/new': typeof AuthenticatedWriteNewRoute
 }
 export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/import': typeof AuthenticatedImportRoute
   '/journal': typeof AuthenticatedJournalRoute
   '/poems': typeof AuthenticatedPoemsRoute
+  '/settings': typeof AuthenticatedSettingsRoute
+  '/welcome': typeof AuthenticatedWelcomeRoute
   '/': typeof AuthenticatedIndexRoute
   '/entry/$id': typeof AuthenticatedEntryIdRoute
   '/write/new': typeof AuthenticatedWriteNewRoute
@@ -81,8 +105,11 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/_authenticated/import': typeof AuthenticatedImportRoute
   '/_authenticated/journal': typeof AuthenticatedJournalRoute
   '/_authenticated/poems': typeof AuthenticatedPoemsRoute
+  '/_authenticated/settings': typeof AuthenticatedSettingsRoute
+  '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/entry/$id': typeof AuthenticatedEntryIdRoute
   '/_authenticated/write/new': typeof AuthenticatedWriteNewRoute
@@ -93,16 +120,22 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/reset-password'
+    | '/import'
     | '/journal'
     | '/poems'
+    | '/settings'
+    | '/welcome'
     | '/entry/$id'
     | '/write/new'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/auth'
     | '/reset-password'
+    | '/import'
     | '/journal'
     | '/poems'
+    | '/settings'
+    | '/welcome'
     | '/'
     | '/entry/$id'
     | '/write/new'
@@ -111,8 +144,11 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/reset-password'
+    | '/_authenticated/import'
     | '/_authenticated/journal'
     | '/_authenticated/poems'
+    | '/_authenticated/settings'
+    | '/_authenticated/welcome'
     | '/_authenticated/'
     | '/_authenticated/entry/$id'
     | '/_authenticated/write/new'
@@ -154,6 +190,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/import': {
+      id: '/_authenticated/import'
+      path: '/import'
+      fullPath: '/import'
+      preLoaderRoute: typeof AuthenticatedImportRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/journal': {
       id: '/_authenticated/journal'
       path: '/journal'
@@ -166,6 +209,20 @@ declare module '@tanstack/react-router' {
       path: '/poems'
       fullPath: '/poems'
       preLoaderRoute: typeof AuthenticatedPoemsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/settings': {
+      id: '/_authenticated/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AuthenticatedSettingsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/welcome': {
+      id: '/_authenticated/welcome'
+      path: '/welcome'
+      fullPath: '/welcome'
+      preLoaderRoute: typeof AuthenticatedWelcomeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/entry/$id': {
@@ -186,16 +243,22 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedImportRoute: typeof AuthenticatedImportRoute
   AuthenticatedJournalRoute: typeof AuthenticatedJournalRoute
   AuthenticatedPoemsRoute: typeof AuthenticatedPoemsRoute
+  AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
+  AuthenticatedWelcomeRoute: typeof AuthenticatedWelcomeRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedEntryIdRoute: typeof AuthenticatedEntryIdRoute
   AuthenticatedWriteNewRoute: typeof AuthenticatedWriteNewRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedImportRoute: AuthenticatedImportRoute,
   AuthenticatedJournalRoute: AuthenticatedJournalRoute,
   AuthenticatedPoemsRoute: AuthenticatedPoemsRoute,
+  AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
+  AuthenticatedWelcomeRoute: AuthenticatedWelcomeRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedEntryIdRoute: AuthenticatedEntryIdRoute,
   AuthenticatedWriteNewRoute: AuthenticatedWriteNewRoute,

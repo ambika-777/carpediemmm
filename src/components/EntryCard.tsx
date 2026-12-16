@@ -22,11 +22,11 @@ export function EntryCard({ entry }: { entry: Entry }) {
       <div>
         <div className="flex items-start justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] uppercase tracking-widest text-muted-foreground">
+            <span className="text-[11px] uppercase text-muted-foreground">
               {entry.type === "poem" ? "Poem" : "Journal"}
             </span>
             {entry.is_draft && (
-              <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] uppercase tracking-wider text-secondary-foreground">
+              <span className="rounded-full bg-secondary px-2 py-0.5 text-[10px] uppercase text-secondary-foreground">
                 Draft
               </span>
             )}

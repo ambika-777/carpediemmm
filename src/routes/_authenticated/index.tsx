@@ -10,6 +10,8 @@ import {
   PenLine,
   RefreshCw,
   Search,
+  Settings,
+  Sprout,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -28,7 +30,7 @@ import { PageStylePicker } from "@/components/PageStylePicker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-type FilterTab = "all" | "poem" | "journal" | "favorites";
+type FilterTab = "all" | "poem" | "journal" | "favorites" | "drafts";
 
 export const Route = createFileRoute("/_authenticated/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(entriesQueryOptions),
@@ -78,11 +80,11 @@ function LibraryPage() {
   const quietLine = getDailyQuietLine();
   const rememberedPoem = useMemo(() => getWeeklyRememberedPoem(entries), [entries]);
   const drafts = useMemo(() => entries.filter((entry) => entry.is_draft), [entries]);
-  const finishedEntries = useMemo(() => entries.filter((entry) => !entry.is_draft), [entries]);
-  const poemCount = finishedEntries.filter((entry) => entry.type === "poem").length;
-  const journalCount = finishedEntries.filter((entry) => entry.type === "journal").length;
+  const allEntries = useMemo(() => entries, [entries]);
+  const poemCount = allEntries.filter((entry) => entry.type === "poem").length;
+  const journalCount = allEntries.filter((entry) => entry.type === "journal").length;
 
-  const metadataName = user.user_metadata["full_name"] ?? user.user_metadata["name"];
+  const metadataName = user.user_metadata.display_name ?? user.user_metadata["full_name"] ?? user.user_metadata["name"];
   const username =
     typeof metadataName === "string" && metadataName.trim()
       ? metadataName.trim()
@@ -90,27 +92,55 @@ function LibraryPage() {
 
   const allTags = useMemo(() => {
     const tags = new Set<string>();
-    for (const entry of finishedEntries) {
+    for (const entry of allEntries) {
       for (const tag of entry.tags) tags.add(tag);
     }
     return Array.from(tags).sort();
-  }, [finishedEntries]);
+  }, [allEntries]);
 
   const filtered = useMemo(() => {
     const query = search.trim().toLowerCase();
-    return finishedEntries.filter((entry) => {
-      if (tab === "poem" && entry.type !== "poem") return false;
-      if (tab === "journal" && entry.type !== "journal") return false;
-      if (tab === "favorites" && !entry.is_favorite) return false;
-      if (moodFilter && entry.mood !== moodFilter) return false;
-      if (activeTag && !entry.tags.includes(activeTag)) return false;
-      if (query) {
-        const haystack = `${entry.title} ${entry.body}`.toLowerCase();
-        if (!haystack.includes(query)) return false;
-      }
-      return true;
-    });
-  }, [finishedEntries, tab, search, activeTag, moodFilter]);
+    const queryWords = query
+      .replace(/[^\w\s]/g, "")
+      .split(/\s+/)
+      .filter(Boolean);
+
+    const scoredEntries = allEntries
+      .map((entry) => {
+        if (tab === "poem" && entry.type !== "poem") return { entry, score: -1 };
+        if (tab === "journal" && entry.type !== "journal") return { entry, score: -1 };
+        if (tab === "favorites" && !entry.is_favorite) return { entry, score: -1 };
+        if (tab === "drafts" && !entry.is_draft) return { entry, score: -1 };
+        if (moodFilter && entry.mood !== moodFilter) return { entry, score: -1 };
+        if (activeTag && !entry.tags.includes(activeTag)) return { entry, score: -1 };
+
+        if (queryWords.length === 0) return { entry, score: 0 };
+
+        const title = entry.title.toLowerCase().replace(/[^\w\s]/g, "");
+        const body = entry.body.toLowerCase().replace(/[^\w\s]/g, "");
+        const content = `${title} ${body}`;
+
+        let score = 0;
+        let allMatched = true;
+
+        for (const word of queryWords) {
+          if (content.includes(word)) {
+            score += 1;
+            if (title.includes(word)) score += 1;
+          } else {
+            allMatched = false;
+            break;
+          }
+        }
+
+        return allMatched ? { entry, score } : { entry, score: -1 };
+      })
+      .filter((item) => item.score >= 0);
+
+    return scoredEntries
+      .sort((a, b) => b.score - a.score)
+      .map((item) => item.entry);
+  }, [allEntries, tab, search, activeTag, moodFilter]);
 
   const journalGroups = useMemo(() => {
     const groups = new Map<string, Entry[]>();
@@ -164,6 +194,12 @@ function LibraryPage() {
                 <span className="hidden sm:inline">New piece</span>
               </Link>
             </Button>
+            <Button asChild size="sm">
+              <Link to="/settings">
+                <Settings className="h-4 w-4" />
+                <span className="hidden sm:inline">Settings</span>
+              </Link>
+            </Button>
             <Button type="button" variant="ghost" size="icon" aria-label="Sign out" onClick={handleSignOut}>
               <LogOut className="h-4 w-4 text-muted-foreground" />
             </Button>
@@ -173,77 +209,57 @@ function LibraryPage() {
 
       <main className="mx-auto max-w-4xl px-5 py-10 sm:py-14">
         <section>
-          <p className="text-xs uppercase tracking-widest text-muted-foreground">Your space</p>
+          <p className="text-xs uppercase text-muted-foreground">Your space</p>
           <h1 className="mt-3 text-4xl font-medium tracking-tight text-foreground sm:text-5xl">
             Hello, {username}
           </h1>
           <p className="mt-3 font-reading text-base italic text-muted-foreground">{quietLine}</p>
         </section>
 
-        <section className="mt-10 grid gap-4 sm:grid-cols-2" aria-label="Writing collections">
+        <section className="mt-10 flex gap-3" aria-label="Writing collections">
           <Link
             to="/poems"
-            className="group rounded-xl border border-border/80 bg-card p-6 transition-colors hover:border-primary/50 sm:p-7"
+            className="group flex-0 rounded-xl border border-border/80 bg-card p-6 transition-colors hover:border-primary/50 sm:p-7 flex flex-col items-center gap-3 min-w-[140px] min-h-[140px]"
           >
             <Feather className="h-6 w-6 text-primary" />
-            <div className="mt-8 flex items-end justify-between gap-4">
-              <div>
-                <h2 className="text-3xl font-medium text-foreground group-hover:text-primary">Poem</h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {poemCount} {poemCount === 1 ? "finished poem" : "finished poems"}
-                </p>
-              </div>
-              <span className="text-sm text-primary">Open →</span>
+            <div className="mt-1 text-center">
+              <h2 className="text-3xl font-medium text-foreground group-hover:text-primary">Poem</h2>
+              <p className="text-xs text-muted-foreground">
+                {poemCount} {poemCount === 1 ? "finished poem" : "finished poems"}
+              </p>
             </div>
           </Link>
           <Link
             to="/journal"
-            className="group rounded-xl border border-border/80 bg-card p-6 transition-colors hover:border-primary/50 sm:p-7"
+            className="group flex-0 rounded-xl border border-border/80 bg-card p-6 transition-colors hover:border-primary/50 sm:p-7 flex flex-col items-center gap-3 min-w-[140px] min-h-[140px]"
           >
             <BookOpen className="h-6 w-6 text-primary" />
-            <div className="mt-8 flex items-end justify-between gap-4">
-              <div>
-                <h2 className="text-3xl font-medium text-foreground group-hover:text-primary">Journal</h2>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {journalCount} {journalCount === 1 ? "finished entry" : "finished entries"}
-                </p>
-              </div>
-              <span className="text-sm text-primary">Open →</span>
+            <div className="mt-1 text-center">
+              <h2 className="text-3xl font-medium text-foreground group-hover:text-primary">Journal</h2>
+              <p className="text-xs text-muted-foreground">
+                {journalCount} {journalCount === 1 ? "finished entry" : "finished entries"}
+              </p>
+            </div>
+          </Link>
+          <Link
+            to="/_authenticated"
+            onClick={() => setTab("drafts")}
+            className="group flex-0 rounded-xl border border-border/80 bg-card p-6 transition-colors hover:border-primary/50 sm:p-7 flex flex-col items-center gap-3 min-w-[140px] min-h-[140px]"
+          >
+            <Sprout className="h-6 w-6 text-primary" />
+            <div className="mt-1 text-center">
+              <h2 className="text-3xl font-medium text-foreground group-hover:text-primary">Drafts</h2>
+              <p className="text-xs text-muted-foreground">
+                {drafts.length} {drafts.length === 1 ? "draft" : "drafts"}
+              </p>
             </div>
           </Link>
         </section>
 
-        <div className="mt-6 grid gap-4 md:grid-cols-[1.35fr_1fr]">
-          <section className="rounded-lg border border-border/80 bg-card px-6 py-5">
-            <p className="text-xs uppercase tracking-widest text-muted-foreground">Remember</p>
-            {rememberedPoem ? (
-              <Link to="/entry/$id" params={{ id: rememberedPoem.id }} className="mt-3 block">
-                <h2 className="text-2xl font-medium text-foreground hover:text-primary">
-                  {rememberedPoem.title || "Untitled poem"}
-                </h2>
-                <p className="poem-text mt-2 line-clamp-2 text-sm text-muted-foreground">
-                  {rememberedPoem.body.split("\n").slice(0, 2).join("\n")}
-                </p>
-                <p className="mt-3 text-xs text-primary">
-                  you wrote this on {formatEntryDate(rememberedPoem.created_at)}
-                </p>
-              </Link>
-            ) : (
-              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-                A poem from seven or more days ago will return here each week.
-              </p>
-            )}
-          </section>
-
-          <section className="flex items-center rounded-lg border border-border/80 bg-card px-6 py-5">
-            <PageStylePicker />
-          </section>
-        </div>
-
-        <section className="mt-6 rounded-lg border border-border/80 bg-card px-6 py-5">
+                <section className="mt-6 rounded-lg border border-border/80 bg-card px-6 py-5">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="max-w-xl">
-              <p className="text-xs uppercase tracking-widest text-muted-foreground">Today's prompt</p>
+              <p className="text-xs uppercase text-muted-foreground">Today's prompt</p>
               <p className="mt-2 font-serif text-2xl italic text-foreground">{dailyPrompt}</p>
             </div>
             <div className="flex items-center gap-2">
@@ -265,25 +281,6 @@ function LibraryPage() {
           </div>
         </section>
 
-        {drafts.length > 0 && (
-          <section className="mt-12" aria-labelledby="drafts-title">
-            <div className="mb-4 flex items-end justify-between gap-4 border-b border-border/70 pb-3">
-              <div>
-                <h2 id="drafts-title" className="text-2xl font-medium text-foreground">
-                  Drafts
-                </h2>
-                <p className="mt-1 text-xs text-muted-foreground">Unfinished pieces, kept on their own shelf.</p>
-              </div>
-              <span className="text-xs text-muted-foreground">{drafts.length}</span>
-            </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {drafts.map((entry) => (
-                <EntryCard key={entry.id} entry={entry} />
-              ))}
-            </div>
-          </section>
-        )}
-
         <section className="mb-8 mt-12 space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-1.5">
@@ -293,6 +290,7 @@ function LibraryPage() {
                   { id: "poem", label: "Poems" },
                   { id: "journal", label: "Journal" },
                   { id: "favorites", label: "Favourites" },
+                  { id: "drafts", label: "Drafts" },
                 ] as const
               ).map((item) => (
                 <button
@@ -395,12 +393,12 @@ function LibraryPage() {
         {filtered.length === 0 ? (
           <div className="rounded-lg border border-dashed border-border py-16 text-center">
             <p className="font-serif text-2xl text-foreground">
-              {finishedEntries.length === 0 ? "Your finished pages will live here." : "No matching pages."}
+              {allEntries.length === 0 ? "Your finished pages will live here." : "No matching pages."}
             </p>
             <p className="mt-2 text-sm text-muted-foreground">
-              {finishedEntries.length === 0
+              {allEntries.length === 0
                 ? "Press Done when a piece is ready to join your library."
-                : "Try clearing your search or switching filters."}
+                : "Try clearing the search or switching filters."}
             </p>
           </div>
         ) : tab === "journal" ? (

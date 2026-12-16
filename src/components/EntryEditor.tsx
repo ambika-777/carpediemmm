@@ -109,11 +109,14 @@ export function EntryEditor({
   }
 
   function requestMood(nextMood: string | null) {
-    if (type === "poem" && nextMood !== mood && (title.trim() || body.trim())) {
-      setPendingMood({ value: nextMood });
-      return;
+    if (nextMood === mood) return;
+
+    if (nextMood !== mood && (title.trim() || body.trim())) {
+      // Entry has content — save current entry and open a new empty entry with the new mood
+      onStartNewPoem(currentDraft(), nextMood);
+    } else {
+      setMood(nextMood);
     }
-    setMood(nextMood);
   }
 
   async function handleDone() {
