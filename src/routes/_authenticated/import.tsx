@@ -1,14 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { AlertDialog } from "@/components/ui/alert-dialog";
-import { AlertDialogContent } from "@/components/ui/alert-dialog";
-import { AlertDialogAction } from "@/components/ui/alert-dialog";
-import { AlertDialogCancel } from "@/components/ui/alert-dialog";
-
 export const Route = createFileRoute("/_authenticated/import")({
   head: () => ({
     meta: [
@@ -25,14 +20,14 @@ export const Route = createFileRoute("/_authenticated/import")({
 
 function ImportPage() {
   const { user } = Route.useRouteContext();
+  const navigate = useNavigate();
   const [text, setText] = useState("");
   const [blockCount, setBlockCount] = useState(0);
   const [blocks, setBlocks] = useState<Array<{ title: string; body: string }>>([]);
   const [isSaving, setIsSaving] = useState(false);
-  const [showConfirm, setShowConfirm] = useState(false);
 
   // Parse the textarea text on input
-  const parseBlocks = (): Array<{ title: string; body: string }> => {
+  const parseBlocks = (text: string): Array<{ title: string; body: string }> => {
     const lines = text.split("\n");
     const result: Array<{ title: string; body: string }> = [];
     let currentTitle = "";
@@ -40,10 +35,10 @@ function ImportPage() {
     let inBlock = false;
 
     for (const line of lines) {
-      if (line === "---") {
+      if (line.trim() === "---") {
         // End of a block
         if (inBlock && currentTitle.trim()) {
-          const body = currentBodyLines.filter(l => l.trim()).join("\n").trim();
+          const body = currentBodyLines.join("\n").trim();
           result.push({
             title: currentTitle.trim(),
             body: body || "",
@@ -52,6 +47,9 @@ function ImportPage() {
         currentTitle = "";
         currentBodyLines = [];
         inBlock = false;
+      } else if (line.trim() === "") {
+        // Skip empty lines while not in a block
+        continue;
       } else {
         if (!inBlock) {
           // First non-dash line of a block is the title
@@ -64,7 +62,7 @@ function ImportPage() {
     }
     // Handle last block if file doesn't end with ---
     if (inBlock && currentTitle.trim()) {
-      const body = currentBodyLines.filter(l => l.trim()).join("\n").trim();
+      const body = currentBodyLines.join("\n").trim();
       result.push({
         title: currentTitle.trim(),
         body: body || "",
@@ -76,7 +74,7 @@ function ImportPage() {
 
   const handleTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setText(e.target.value);
-    const blocks = parseBlocks();
+    const blocks = parseBlocks(e.target.value);
     setBlocks(blocks);
     setBlockCount(blocks.length);
   };
@@ -139,6 +137,11 @@ function ImportPage() {
 
         {/* Header */}
         <div className="mb-8 text-center">
+          <nav className="flex flex-col sm:flex-row gap-2 justify-center sm:justify-start">
+            <Link to="/" className="text-sm text-muted-foreground hover:text-foreground">
+              ← Back to Lambent
+            </Link>
+          </nav>
           <h1 className="text-3xl font-medium text-foreground mb-2">Import Poems</h1>
           <p className="text-sm text-muted-foreground">
             Paste your poems below, separated by lines containing three dashes (---).
@@ -151,7 +154,7 @@ function ImportPage() {
             rows={10}
             onChange={handleTextChange}
             value={text}
-            className="w-full rounded-lg border border-border p-3 text-sm resize-none placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
+            className="w-full rounded-lg border border-border p-3 text-base sm:text-sm resize-none placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary"
             placeholder="Paste poems here, each block separated by ---\n\nExample:\nMy Title\nThis is the body of the poem\n---\nAnother Title\nMore body text here\n---\n..."
           />
         </div>
@@ -179,24 +182,6 @@ function ImportPage() {
         >
           {isSaving ? "Saving..." : `Import ${blocks.length} poems`}
         </Button>
-
-        {/* Confirmation */}
-        {showConfirm && (
-          <AlertDialog>
-            <AlertDialogContent>
-              <p>Successfully imported <strong>{blocks.length}</strong> poems. Clear the box?</p>
-            </AlertDialogContent>
-            <AlertDialogAction onClick={() => {
-              setShowConfirm(false);
-              setText("");
-              setBlocks([]);
-              setBlockCount(0);
-            }}>
-              Clear
-            </AlertDialogAction>
-            <AlertDialogCancel>Keep poems</AlertDialogCancel>
-          </AlertDialog>
-        )}
 
       </div>
     </div>

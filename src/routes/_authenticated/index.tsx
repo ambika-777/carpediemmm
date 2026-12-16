@@ -6,6 +6,7 @@ import {
   ChevronDown,
   Download,
   Feather,
+  Import,
   LogOut,
   PenLine,
   RefreshCw,
@@ -198,6 +199,12 @@ function LibraryPage() {
               <Link to="/settings">
                 <Settings className="h-4 w-4" />
                 <span className="hidden sm:inline">Settings</span>
+              </Link>
+            </Button>
+            <Button asChild size="sm">
+              <Link to="/_authenticated/import">
+                <Import className="h-4 w-4" />
+                <span className="hidden sm:inline">Import</span>
               </Link>
             </Button>
             <Button type="button" variant="ghost" size="icon" aria-label="Sign out" onClick={handleSignOut}>
