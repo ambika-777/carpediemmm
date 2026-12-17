@@ -85,34 +85,6 @@ export type Database = {
         }
         Relationships: []
       }
-      entry_versions: {
-        Row: {
-          id: string
-          entry_id: string
-          user_id: string
-          title: string
-          body: string
-          created_at: string
-        }
-        ComputedFields: never
-        Insert: {
-          body?: string
-          created_at?: string
-          entry_id: string
-          id?: string
-          title?: string
-          user_id: string
-        }
-        Update: {
-          body?: string
-          created_at?: string
-          entry_id?: string
-          id?: string
-          title?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
     }
     Views: {
       [_ in never]: never
@@ -121,7 +93,7 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      entry_type: "poem" | "journal" | "reading"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -248,6 +220,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      entry_type: ["poem", "journal", "reading"],
+    },
   },
 } as const
