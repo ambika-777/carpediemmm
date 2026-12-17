@@ -25,7 +25,7 @@ function WelcomePage() {
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
-      if (data.user && data.user.user_metadata.display_name) {
+      if (data.user && data.user.user_metadata["display_name"]) {
         navigate({ to: "/", replace: true });
       }
     });

@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import type { Entry } from "@/lib/entries";
-import { createNewEntrySaver, type NewEntryDraft } from "@/lib/new-entry-saver";
+import type { Entry, EntryDraft } from "@/lib/entries";
+import { createNewEntrySaver } from "@/lib/new-entry-saver";
 
-const baseDraft: NewEntryDraft = {
+const baseDraft: EntryDraft = {
   type: "poem",
   title: "Night rain",
   body: "The window keeps the rain",
@@ -51,7 +51,7 @@ describe("new entry autosave", () => {
           finishCreate = resolve;
         }),
     );
-    const update = vi.fn(async (id: string, patch: Partial<NewEntryDraft>) =>
+    const update = vi.fn(async (id: string, patch: Partial<EntryDraft>) =>
       makeEntry({ id, ...patch }),
     );
     const saver = createNewEntrySaver({ create, update });
@@ -77,7 +77,7 @@ describe("new entry autosave", () => {
 
   it("marks the same entry as finished when Done is pressed", async () => {
     const create = vi.fn(async () => makeEntry());
-    const update = vi.fn(async (id: string, patch: Partial<NewEntryDraft>) =>
+    const update = vi.fn(async (id: string, patch: Partial<EntryDraft>) =>
       makeEntry({ id, ...patch }),
     );
     const saver = createNewEntrySaver({ create, update });

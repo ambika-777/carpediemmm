@@ -44,7 +44,7 @@ function AuthPage() {
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
       if (data.user) {
-        const displayName = data.user.user_metadata.display_name;
+        const displayName = data.user.user_metadata["display_name"];
         if (!displayName || displayName.trim() === "") {
           navigate({ to: "/welcome", replace: true });
         } else {

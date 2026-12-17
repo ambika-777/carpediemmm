@@ -85,7 +85,7 @@ function LibraryPage() {
   const poemCount = allEntries.filter((entry) => entry.type === "poem").length;
   const journalCount = allEntries.filter((entry) => entry.type === "journal").length;
 
-  const metadataName = user.user_metadata.display_name ?? user.user_metadata["full_name"] ?? user.user_metadata["name"];
+  const metadataName = user.user_metadata["display_name"] ?? user.user_metadata["full_name"] ?? user.user_metadata["name"];
   const username =
     typeof metadataName === "string" && metadataName.trim()
       ? metadataName.trim()
@@ -249,7 +249,7 @@ function LibraryPage() {
             </div>
           </Link>
           <Link
-            to="/_authenticated"
+            to="/"
             onClick={() => setTab("drafts")}
             className="group flex-0 rounded-xl border border-border/80 bg-card p-6 transition-colors hover:border-primary/50 sm:p-7 flex flex-col items-center gap-3 min-w-[140px] min-h-[140px]"
           >

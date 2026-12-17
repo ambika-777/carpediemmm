@@ -44,7 +44,7 @@ function NewEntryPage() {
   const { user } = Route.useRouteContext();
 
   // Determine initial write type from user metadata
-  const initialWriteType = user?.user_metadata?.writes;
+  const initialWriteType = user?.user_metadata?.["writes"];
   const initialType = initialWriteType === "journal" ? "journal" : initialWriteType === "both" ? "poem" : "poem";
 
   return (
@@ -52,7 +52,7 @@ function NewEntryPage() {
       key={session}
       initialType={initialType}
       initialMood={sessionMood}
-      prompt={session === 0 ? prompt : undefined}
+      {...(session === 0 && prompt !== undefined ? { prompt } : {})}
       onFinished={() => navigate({ to: "/", replace: true })}
       onStartNew={(nextMood) => {
         setSessionMood(nextMood);
