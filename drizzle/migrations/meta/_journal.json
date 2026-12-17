@@ -15,6 +15,13 @@
       "when": 1796716239855,
       "tag": "0001_add_drafts_and_page_styles",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797476424832,
+      "tag": "0002_add_reading_poet_and_source",
+      "breakpoints": true
     }
   ]
 }
