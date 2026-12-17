@@ -181,30 +181,30 @@ function LibraryPage() {
     <div className="min-h-screen bg-background">
       <header className="border-b border-border/70">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-5 py-5">
-          <Link to="/" className="flex items-center gap-2.5 text-foreground">
+          <Link to="/" className="min-w-0 flex items-center gap-2.5 text-foreground">
             <Feather className="h-5 w-5 text-primary" />
-            <span className="font-serif text-2xl font-medium tracking-tight">Lambent</span>
+            <span className="truncate font-serif text-2xl font-medium tracking-tight">Lambent</span>
           </Link>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <span className="hidden text-xs text-muted-foreground sm:inline">{user.email}</span>
-            <Button type="button" variant="ghost" size="sm" onClick={handleExport}>
+            <span className="hidden lg:inline text-xs text-muted-foreground">{user.email}</span>
+            <Button type="button" variant="ghost" size="sm" className="px-2 sm:px-3" onClick={handleExport}>
               <Download className="h-4 w-4" />
               <span className="hidden sm:inline">Export all</span>
             </Button>
-            <Button asChild size="sm">
+            <Button asChild size="sm" className="px-2 sm:px-3">
               <Link to="/write/new" search={{ type: undefined, prompt: undefined, mood: undefined }}>
                 <PenLine className="h-4 w-4" />
                 <span className="hidden sm:inline">New piece</span>
               </Link>
             </Button>
-            <Button asChild size="sm">
+            <Button asChild size="sm" className="px-2 sm:px-3">
               <Link to="/settings">
                 <Settings className="h-4 w-4" />
                 <span className="hidden sm:inline">Settings</span>
               </Link>
             </Button>
-            <Button asChild size="sm">
+            <Button asChild size="sm" className="px-2 sm:px-3">
               <Link to="/import">
                 <Import className="h-4 w-4" />
                 <span className="hidden sm:inline">Import</span>
@@ -226,14 +226,14 @@ function LibraryPage() {
           <p className="mt-3 font-reading text-base italic text-muted-foreground">{quietLine}</p>
         </section>
 
-        <section className="mt-10 flex gap-3" aria-label="Writing collections">
+        <section className="grid grid-cols-2 gap-3 sm:mt-10 sm:grid-cols-4" aria-label="Writing collections">
           <Link
             to="/poems"
-            className="group flex-0 rounded-xl border border-border/80 bg-card p-6 transition-colors hover:border-primary/50 sm:p-7 flex flex-col items-center gap-3 min-w-[140px] min-h-[140px]"
+            className="group rounded-xl border border-border/80 bg-card px-3 py-5 transition-colors hover:border-primary/50 sm:p-7 flex flex-col items-center gap-3"
           >
             <Feather className="h-6 w-6 text-primary" />
             <div className="mt-1 text-center">
-              <h2 className="text-3xl font-medium text-foreground group-hover:text-primary">Poem</h2>
+              <h2 className="text-xl sm:text-3xl font-medium text-foreground group-hover:text-primary">Poem</h2>
               <p className="text-xs text-muted-foreground">
                 {poemCount} {poemCount === 1 ? "finished poem" : "finished poems"}
               </p>
@@ -241,11 +241,11 @@ function LibraryPage() {
           </Link>
           <Link
             to="/journal"
-            className="group flex-0 rounded-xl border border-border/80 bg-card p-6 transition-colors hover:border-primary/50 sm:p-7 flex flex-col items-center gap-3 min-w-[140px] min-h-[140px]"
+            className="group rounded-xl border border-border/80 bg-card px-3 py-5 transition-colors hover:border-primary/50 sm:p-7 flex flex-col items-center gap-3"
           >
             <BookOpen className="h-6 w-6 text-primary" />
             <div className="mt-1 text-center">
-              <h2 className="text-3xl font-medium text-foreground group-hover:text-primary">Journal</h2>
+              <h2 className="text-xl sm:text-3xl font-medium text-foreground group-hover:text-primary">Journal</h2>
               <p className="text-xs text-muted-foreground">
                 {journalCount} {journalCount === 1 ? "finished entry" : "finished entries"}
               </p>
@@ -254,11 +254,11 @@ function LibraryPage() {
           <Link
             to="/"
             onClick={() => setTab("drafts")}
-            className="group flex-0 rounded-xl border border-border/80 bg-card p-6 transition-colors hover:border-primary/50 sm:p-7 flex flex-col items-center gap-3 min-w-[140px] min-h-[140px]"
+            className="group rounded-xl border border-border/80 bg-card px-3 py-5 transition-colors hover:border-primary/50 sm:p-7 flex flex-col items-center gap-3"
           >
             <Sprout className="h-6 w-6 text-primary" />
             <div className="mt-1 text-center">
-              <h2 className="text-3xl font-medium text-foreground group-hover:text-primary">Drafts</h2>
+              <h2 className="text-xl sm:text-3xl font-medium text-foreground group-hover:text-primary">Drafts</h2>
               <p className="text-xs text-muted-foreground">
                 {drafts.length} {drafts.length === 1 ? "draft" : "drafts"}
               </p>
@@ -266,11 +266,11 @@ function LibraryPage() {
           </Link>
           <Link
             to="/read"
-            className="group flex-0 rounded-xl border border-border/80 bg-card p-6 transition-colors hover:border-primary/50 sm:p-7 flex flex-col items-center gap-3 min-w-[140px] min-h-[140px]"
+            className="group rounded-xl border border-border/80 bg-card px-3 py-5 transition-colors hover:border-primary/50 sm:p-7 flex flex-col items-center gap-3"
           >
             <BookOpen className="h-6 w-6 text-primary" />
             <div className="mt-1 text-center">
-              <h2 className="text-3xl font-medium text-foreground group-hover:text-primary">Read</h2>
+              <h2 className="text-xl sm:text-3xl font-medium text-foreground group-hover:text-primary">Read</h2>
               <p className="text-xs text-muted-foreground">
                 {readingEntries.length} {readingEntries.length === 1 ? "reading" : "readings"}
               </p>
@@ -305,29 +305,32 @@ function LibraryPage() {
 
         <section className="mb-8 mt-12 space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-wrap items-center gap-1.5">
-              {(
-                [
-                  { id: "all", label: "All" },
-                  { id: "poem", label: "Poems" },
-                  { id: "journal", label: "Journal" },
-                  { id: "favorites", label: "Favourites" },
-                  { id: "drafts", label: "Drafts" },
-                ] as const
-              ).map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setTab(item.id)}
-                  className={
-                    tab === item.id
-                      ? "rounded-full bg-primary px-3.5 py-1.5 text-xs font-medium text-primary-foreground"
-                      : "rounded-full bg-secondary px-3.5 py-1.5 text-xs text-muted-foreground hover:text-foreground"
-                  }
-                >
-                  {item.label}
-                </button>
-              ))}
+            <div className="-mx-5 overflow-x-auto px-5 pb-1 no-scrollbar">
+              <div className="flex items-center gap-1.5 sm:flex-wrap">
+                {(
+                  [
+                    { id: "all", label: "All" },
+                    { id: "poem", label: "Poems" },
+                    { id: "journal", label: "Journal" },
+                    { id: "favorites", label: "Favourites" },
+                    { id: "drafts", label: "Drafts" },
+                  ] as const
+                ).map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setTab(item.id)}
+                    className={
+                      "shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium"
+                      + (tab === item.id
+                        ? " bg-primary text-primary-foreground"
+                        : " bg-secondary text-muted-foreground hover:text-foreground")
+                    }
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
             </div>
 
             <div className="relative w-full sm:w-64">
@@ -342,38 +345,18 @@ function LibraryPage() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-xs text-muted-foreground">Mood:</span>
-            <button
-              type="button"
-              onClick={() => setMoodFilter(null)}
-              className={
-                moodFilter === null
-                  ? "rounded-full border border-primary/40 bg-accent px-2.5 py-0.5 text-xs font-medium text-foreground"
-                  : "rounded-full border border-transparent px-2.5 py-0.5 text-xs text-muted-foreground hover:bg-secondary hover:text-foreground"
-              }
-            >
-              Any
-            </button>
-            {PRIMARY_MOODS.map((mood) => (
-              <MoodFilterButton
-                key={mood.value}
-                label={mood.label}
-                selected={moodFilter === mood.value}
-                onClick={() => setMoodFilter(mood.value)}
-              />
-            ))}
-            <button
-              type="button"
-              aria-label={showMoreMoods ? "Fewer mood filters" : "More mood filters"}
-              aria-expanded={showMoreMoods}
-              onClick={() => setShowMoreMoods((open) => !open)}
-              className="rounded-full p-1 text-muted-foreground hover:bg-secondary hover:text-foreground"
-            >
-              <ChevronDown className={`h-4 w-4 transition-transform ${showMoreMoods ? "rotate-180" : ""}`} />
-            </button>
-            {showMoreMoods &&
-              MORE_MOODS.map((mood) => (
+          <div className="-mx-5 overflow-x-auto px-5 pb-1 no-scrollbar">
+            <div className="flex items-center gap-1.5 sm:flex-wrap">
+              <span className="shrink-0 mr-1 text-xs text-muted-foreground">Mood:</span>
+              <button
+                type="button"
+                onClick={() => setMoodFilter(null)}
+                className="shrink-0 rounded-full border border-primary/40 bg-accent px-2.5 py-0.5 text-xs font-medium text-foreground"
+                aria-pressed={moodFilter === null}
+              >
+                Any
+              </button>
+              {PRIMARY_MOODS.map((mood) => (
                 <MoodFilterButton
                   key={mood.value}
                   label={mood.label}
@@ -381,7 +364,26 @@ function LibraryPage() {
                   onClick={() => setMoodFilter(mood.value)}
                 />
               ))}
+            </div>
           </div>
+          <button
+            type="button"
+            aria-label={showMoreMoods ? "Fewer mood filters" : "More mood filters"}
+            aria-expanded={showMoreMoods}
+            onClick={() => setShowMoreMoods((open) => !open)}
+            className="rounded-full p-1 text-muted-foreground hover:bg-secondary hover:text-foreground"
+          >
+            <ChevronDown className={`h-4 w-4 transition-transform ${showMoreMoods ? "rotate-180" : ""}`} />
+          </button>
+          {showMoreMoods &&
+            MORE_MOODS.map((mood) => (
+              <MoodFilterButton
+                key={mood.value}
+                label={mood.label}
+                selected={moodFilter === mood.value}
+                onClick={() => setMoodFilter(mood.value)}
+              />
+            ))}
 
           {allTags.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5">
@@ -466,8 +468,8 @@ function MoodFilterButton({
       onClick={onClick}
       className={
         selected
-          ? "rounded-full border border-primary/40 bg-accent px-2.5 py-0.5 text-xs font-medium text-foreground"
-          : "rounded-full border border-transparent px-2.5 py-0.5 text-xs text-muted-foreground hover:bg-secondary hover:text-foreground"
+          ? "shrink-0 rounded-full border border-primary/40 bg-accent px-2.5 py-0.5 text-xs font-medium text-foreground"
+          : "shrink-0 rounded-full border border-transparent px-2.5 py-0.5 text-xs text-muted-foreground hover:bg-secondary hover:text-foreground"
       }
     >
       {label}

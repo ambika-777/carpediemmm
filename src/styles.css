@@ -167,6 +167,14 @@
   }
 }
 
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 .poem-text {
   font-family: var(--font-reading);
   white-space: pre-wrap;
