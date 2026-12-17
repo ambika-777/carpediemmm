@@ -154,35 +154,6 @@ export async function updateEntry(
   } = await supabase.auth.getUser();
   if (authError || !user) throw new Error("Please sign in to save your writing.");
 
-  const { data: current } = await supabase
-    .from("entries")
-    .select("title, body")
-    .eq("id", id)
-    .maybeSingle();
-
-  const { data: lastVersion } = await supabase
-    .from("entry_versions")
-    .select("created_at")
-    .eq("entry_id", id)
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-
-  const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000);
-  const shouldSaveVersion =
-    current &&
-    (patch.title !== undefined || patch.body !== undefined) &&
-    (!lastVersion || new Date(lastVersion.created_at) < fiveMinutesAgo);
-
-  if (shouldSaveVersion) {
-    await supabase.from("entry_versions").insert({
-      entry_id: id,
-      user_id: user.id,
-      title: current.title,
-      body: current.body,
-    });
-  }
-
   const { data, error } = await supabase
     .from("entries")
     .update(patch)
@@ -204,28 +175,17 @@ export async function saveEntryVersion(
   title: string,
   body: string,
 ): Promise<EntryVersion> {
-  const { data, error } = await supabase
-    .from("entry_versions")
-    .insert({
-      entry_id: entryId,
-      user_id: userId,
-      title,
-      body,
-    })
-    .select("*")
-    .single();
-  if (error) throw error;
-  return data as EntryVersion;
+  // Version storage is not part of the current Cloud schema.
+  void entryId;
+  void userId;
+  void title;
+  void body;
+  throw new Error("Version history is not available yet.");
 }
 
 export async function getEntryVersions(entryId: string): Promise<EntryVersion[]> {
-  const { data, error } = await supabase
-    .from("entry_versions")
-    .select("*")
-    .eq("entry_id", entryId)
-    .order("created_at", { ascending: false });
-  if (error) throw error;
-  return (data ?? []) as EntryVersion[];
+  void entryId;
+  return [];
 }
 
 export async function restoreEntryVersionFromFields(
