@@ -1,7 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-export type EntryType = "poem" | "journal";
+export type EntryType = "poem" | "journal" | "reading";
 
 export interface Entry {
   id: string;
@@ -13,13 +13,24 @@ export interface Entry {
   tags: string[];
   is_favorite: boolean;
   is_draft: boolean;
+  poet: string | null;
+  source: string | null;
   created_at: string;
   updated_at: string;
 }
 
+export interface EntryVersion {
+  id: string;
+  entry_id: string;
+  user_id: string;
+  title: string;
+  body: string;
+  created_at: string;
+}
+
 export type EntryDraft = Pick<
   Entry,
-  "type" | "title" | "body" | "mood" | "tags" | "is_favorite" | "is_draft"
+  "type" | "title" | "body" | "mood" | "tags" | "is_favorite" | "is_draft" | "poet" | "source"
 >;
 
 export const PRIMARY_MOODS = [
@@ -39,17 +50,24 @@ export const MOODS = [...PRIMARY_MOODS, ...MORE_MOODS] as const;
 
 export function entriesToText(entries: Entry[]): string {
   return entries
-    .map((e) =>
-      [
+    .map((e) => {
+      const typeLabel =
+        e.type === "reading"
+          ? "Reading"
+          : e.type === "poem"
+            ? "Poem"
+            : "Journal";
+      return [
         e.title || "Untitled",
-        `${e.type === "poem" ? "Poem" : "Journal"} · ${formatEntryDate(e.created_at)}${e.mood ? ` · ${e.mood}` : ""}`,
+        `${typeLabel} · ${formatEntryDate(e.created_at)}${e.mood ? ` · ${e.mood}` : ""}`,
         e.tags.length ? e.tags.map((t) => `#${t}`).join(" ") : "",
+        e.poet && e.source ? `Poet: ${e.poet}\nSource: ${e.source}` : "",
         "",
         e.body,
       ]
         .filter((line, i) => i !== 2 || line)
-        .join("\n"),
-    )
+        .join("\n");
+    })
     .join("\n\n────────────\n\n");
 }
 
@@ -115,6 +133,8 @@ export async function createEntry(input: Omit<EntryDraft, "is_favorite">): Promi
       title: input.title,
       body: input.body,
       mood: input.mood,
+      poet: input.poet,
+      source: input.source,
       tags: input.tags,
       is_draft: input.is_draft,
     })
@@ -128,6 +148,41 @@ export async function updateEntry(
   id: string,
   patch: Partial<EntryDraft>,
 ): Promise<Entry> {
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+  if (authError || !user) throw new Error("Please sign in to save your writing.");
+
+  const { data: current } = await supabase
+    .from("entries")
+    .select("title, body")
+    .eq("id", id)
+    .maybeSingle();
+
+  const { data: lastVersion } = await supabase
+    .from("entry_versions")
+    .select("created_at")
+    .eq("entry_id", id)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000);
+  const shouldSaveVersion =
+    current &&
+    (patch.title !== undefined || patch.body !== undefined) &&
+    (!lastVersion || new Date(lastVersion.created_at) < fiveMinutesAgo);
+
+  if (shouldSaveVersion) {
+    await supabase.from("entry_versions").insert({
+      entry_id: id,
+      user_id: user.id,
+      title: current.title,
+      body: current.body,
+    });
+  }
+
   const { data, error } = await supabase
     .from("entries")
     .update(patch)
@@ -141,6 +196,51 @@ export async function updateEntry(
 export async function deleteEntry(id: string): Promise<void> {
   const { error } = await supabase.from("entries").delete().eq("id", id);
   if (error) throw error;
+}
+
+export async function saveEntryVersion(
+  entryId: string,
+  userId: string,
+  title: string,
+  body: string,
+): Promise<EntryVersion> {
+  const { data, error } = await supabase
+    .from("entry_versions")
+    .insert({
+      entry_id: entryId,
+      user_id: userId,
+      title,
+      body,
+    })
+    .select("*")
+    .single();
+  if (error) throw error;
+  return data as EntryVersion;
+}
+
+export async function getEntryVersions(entryId: string): Promise<EntryVersion[]> {
+  const { data, error } = await supabase
+    .from("entry_versions")
+    .select("*")
+    .eq("entry_id", entryId)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data ?? []) as EntryVersion[];
+}
+
+export async function restoreEntryVersionFromFields(
+  entryId: string,
+  title: string,
+  body: string,
+): Promise<Entry> {
+  const { data, error } = await supabase
+    .from("entries")
+    .update({ title, body })
+    .eq("id", entryId)
+    .select("*")
+    .single();
+  if (error) throw error;
+  return data as Entry;
 }
 
 export function formatEntryDate(iso: string): string {

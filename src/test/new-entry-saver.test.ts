@@ -10,6 +10,8 @@ const baseDraft: EntryDraft = {
   tags: [],
   is_favorite: false,
   is_draft: true,
+  poet: null,
+  source: null,
 };
 
 function makeEntry(overrides: Partial<Entry> = {}): Entry {
@@ -23,6 +25,8 @@ function makeEntry(overrides: Partial<Entry> = {}): Entry {
     tags: [],
     is_favorite: false,
     is_draft: true,
+    poet: null,
+    source: null,
     created_at: "2026-12-07T10:00:00.000Z",
     updated_at: "2026-12-07T10:00:00.000Z",
     ...overrides,

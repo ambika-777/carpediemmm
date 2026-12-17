@@ -5,7 +5,7 @@ import { entriesQueryOptions, formatMonthGroup, type EntryType } from "@/lib/ent
 import { EntryCard } from "@/components/EntryCard";
 import { Button } from "@/components/ui/button";
 
-export function EntryCollectionPage({ type }: { type: EntryType }) {
+export function EntryCollectionPage({ type }: { type: "poem" | "journal" }) {
   const { data: entries } = useSuspenseQuery(entriesQueryOptions);
   const matching = entries.filter((entry) => entry.type === type && !entry.is_draft);
   const isPoem = type === "poem";

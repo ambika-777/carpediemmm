@@ -17,14 +17,22 @@ interface EntryEditorProps {
     id?: string;
     created_at?: string;
   };
+  entryId?: string;
   onSave: (draft: EntryDraft) => Promise<Entry | void>;
   onDone: (draft: EntryDraft) => Promise<void>;
   onStartNewPoem: (draft: EntryDraft, nextMood: string | null) => Promise<void>;
   onDelete?: () => Promise<void>;
 }
 
+const LOCAL_STORAGE_KEY_PREFIX = "lambent.draft.";
+
+function draftStorageKey(entryId?: string): string {
+  return `${LOCAL_STORAGE_KEY_PREFIX}${entryId || "new"}`;
+}
+
 export function EntryEditor({
   initial,
+  entryId,
   onSave,
   onDone,
   onStartNewPoem,
@@ -34,6 +42,8 @@ export function EntryEditor({
   const [title, setTitle] = useState(initial.title);
   const [body, setBody] = useState(initial.body);
   const [mood, setMood] = useState<string | null>(initial.mood);
+  const [poet, setPoet] = useState<string | null>(initial.poet ?? null);
+  const [source, setSource] = useState<string | null>(initial.source ?? null);
   const [tags, setTags] = useState<string[]>(initial.tags);
   const [tagInput, setTagInput] = useState("");
   const [isFavorite, setIsFavorite] = useState(initial.is_favorite);
@@ -50,12 +60,28 @@ export function EntryEditor({
   const onSaveRef = useRef(onSave);
   onSaveRef.current = onSave;
 
+  const entryIdRef = useRef(entryId ?? initial.id ?? null);
+
+  function draftStorageKey(): string {
+    return `${LOCAL_STORAGE_KEY_PREFIX}${entryIdRef.current ?? "new"}`;
+  }
+
+  // Keep localStorage key in sync when the entry id becomes known (e.g. after the
+  // first save of a new entry) and when the entryId prop changes.
+  useEffect(() => {
+    if (entryId !== undefined && entryId !== entryIdRef.current) {
+      entryIdRef.current = entryId;
+    }
+  }, [entryId]);
+
   function currentDraft(): EntryDraft {
     return {
       type,
       title: title.trim(),
       body,
       mood,
+      poet,
+      source,
       tags,
       is_favorite: isFavorite,
       is_draft: initial.is_draft,
@@ -69,11 +95,77 @@ export function EntryEditor({
     }
   }
 
+  // Persist unsaved draft to localStorage keyed by entry id so it survives a reload.
+  function persistDraft() {
+    try {
+      const key = draftStorageKey();
+      const payload = JSON.stringify({
+        type,
+        title,
+        body,
+        mood,
+        poet,
+        source,
+        tags,
+        is_favorite: isFavorite,
+        is_draft: initial.is_draft,
+        updated_at: new Date().toISOString(),
+      });
+      window.localStorage.setItem(key, payload);
+    } catch {
+      // localStorage may be unavailable or quota-exceeded — best effort only.
+    }
+  }
+
+  function clearPersistedDraft() {
+    try {
+      window.localStorage.removeItem(draftStorageKey());
+    } catch {
+      // best effort only
+    }
+  }
+
+  function restorePersistedDraft(): EntryDraft | null {
+    try {
+      const raw = window.localStorage.getItem(draftStorageKey());
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return {
+        type: parsed.type ?? initial.type,
+        title: parsed.title ?? "",
+        body: parsed.body ?? "",
+        mood: parsed.mood ?? null,
+        tags: Array.isArray(parsed.tags) ? parsed.tags : [],
+        is_favorite: !!parsed.is_favorite,
+        is_draft: true,
+      } as EntryDraft;
+    } catch {
+      return null;
+    }
+  }
+
   useEffect(() => {
     if (firstRender.current) {
       firstRender.current = false;
+
+      // On first render, restore from localStorage if we have no initial body/title.
+      const restored = restorePersistedDraft();
+      if (
+        restored &&
+        !title.trim() &&
+        !body.trim() &&
+        (restored.title.trim() || restored.body.trim())
+      ) {
+        setType(restored.type);
+        setTitle(restored.title);
+        setBody(restored.body);
+        setMood(restored.mood);
+        setTags(restored.tags);
+        setIsFavorite(restored.is_favorite);
+      }
       return;
     }
+
     if (!title.trim() && !body.trim() && !initial.id) return;
 
     setSaveState("saving");
@@ -84,9 +176,15 @@ export function EntryEditor({
       saveQueueRef.current = request;
 
       request
-        .then(() => setSaveState("saved"))
+        .then((saved) => {
+          setSaveState("saved");
+          persistDraft();
+          if (saved && saved.id) entryIdRef.current = saved.id;
+          if (saved && entryIdRef.current) clearPersistedDraft();
+        })
         .catch((err) => {
           setSaveState("error");
+          persistDraft();
           toast.error(err instanceof Error ? err.message : "Could not save changes.");
         });
     }, 700);
@@ -97,6 +195,14 @@ export function EntryEditor({
       if (saveTimerRef.current === timer) saveTimerRef.current = null;
     };
   }, [type, title, body, mood, tags, isFavorite, initial.id, initial.is_draft]);
+
+  // Persist draft whenever it changes (off the autosave timer so the latest text
+  // is stored even if the save hasn't fired yet).
+  useEffect(() => {
+    if (firstRender.current) return;
+    if (!title.trim() && !body.trim() && !initial.id) return;
+    persistDraft();
+  }, [type, title, body, mood, tags, isFavorite, initial.id]);
 
   function addTag() {
     const cleaned = tagInput.trim().toLowerCase().replace(/^#/, "");
@@ -127,6 +233,7 @@ export function EntryEditor({
       await saveQueueRef.current.catch(() => undefined);
       await onDone({ ...currentDraft(), is_draft: false });
       setSaveState("saved");
+      clearPersistedDraft();
     } catch (err) {
       setSaveState("error");
       toast.error(err instanceof Error ? err.message : "Could not finish this piece.");
@@ -178,7 +285,7 @@ export function EntryEditor({
           </Link>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <span className="hidden text-xs text-muted-foreground sm:inline" aria-live="polite">
+            <span className="hidden sm:block text-xs text-muted-foreground" aria-live="polite">
               {saveState === "saving"
                 ? "Saving…"
                 : saveState === "saved"
@@ -244,20 +351,21 @@ export function EntryEditor({
 
       <main className="mx-auto max-w-2xl px-5 py-10 sm:py-14">
         <div className="mb-8 flex flex-wrap items-center gap-2">
-          {(["poem", "journal"] as const).map((kind) => (
-            <button
-              key={kind}
-              type="button"
-              onClick={() => setType(kind)}
-              className={
-                type === kind
-                  ? "rounded-full bg-primary px-3.5 py-1 text-xs font-medium text-primary-foreground"
-                  : "rounded-full bg-secondary px-3.5 py-1 text-xs text-muted-foreground hover:text-foreground"
-              }
-            >
-              {kind === "poem" ? "Poem" : "Journal"}
-            </button>
-          ))}
+          {type !== "reading" &&
+            (["poem", "journal"] as const).map((kind) => (
+              <button
+                key={kind}
+                type="button"
+                onClick={() => setType(kind)}
+                className={
+                  type === kind
+                    ? "rounded-full bg-primary px-3.5 py-1 text-xs font-medium text-primary-foreground"
+                    : "rounded-full bg-secondary px-3.5 py-1 text-xs text-muted-foreground hover:text-foreground"
+                }
+              >
+                {kind === "poem" ? "Poem" : "Journal"}
+              </button>
+            ))}
 
           <span className="mx-1 text-border">|</span>
 

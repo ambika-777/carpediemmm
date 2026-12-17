@@ -7,8 +7,11 @@ import {
   deleteEntry,
   entryQueryOptions,
   formatEntryDate,
-  updateEntry,
+  getEntryVersions,
+  restoreEntryVersionFromFields,
   type EntryDraft,
+  type EntryVersion,
+  updateEntry,
 } from "@/lib/entries";
 import { EntryEditor } from "@/components/EntryEditor";
 import { Button } from "@/components/ui/button";
@@ -67,6 +70,10 @@ function EntryDetailPage() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [editing, setEditing] = useState(false);
+  const [versionsOpen, setVersionsOpen] = useState(false);
+  const [versions, setVersions] = useState<EntryVersion[]>([]);
+  const [loadingVersions, setLoadingVersions] = useState(false);
+  const [restoring, setRestoring] = useState<string | null>(null);
 
   if (!entry) return null;
 
@@ -101,6 +108,33 @@ function EntryDetailPage() {
     }
   }
 
+  async function loadVersions() {
+    setLoadingVersions(true);
+    try {
+      const list = await getEntryVersions(id);
+      setVersions(list);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not load previous versions.");
+    } finally {
+      setLoadingVersions(false);
+    }
+  }
+
+  async function restoreVersion(version: EntryVersion) {
+    setRestoring(version.id);
+    try {
+      const updated = await restoreEntryVersionFromFields(version.entry_id, version.title, version.body);
+      queryClient.setQueryData(["entries", id], updated);
+      queryClient.invalidateQueries({ queryKey: ["entries"] });
+      toast.success("Restored previous version.");
+      setVersionsOpen(false);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not restore that version.");
+    } finally {
+      setRestoring(null);
+    }
+  }
+
   if (editing) {
     return (
       <EntryEditor
@@ -110,11 +144,14 @@ function EntryDetailPage() {
           title: entry.title,
           body: entry.body,
           mood: entry.mood,
+          poet: entry.poet,
+          source: entry.source,
           tags: entry.tags,
           is_favorite: entry.is_favorite,
           is_draft: entry.is_draft,
           created_at: entry.created_at,
         }}
+        entryId={entry.id}
         onSave={handleSave}
         onDone={handleDone}
         onStartNewPoem={handleStartNew}
@@ -149,32 +186,106 @@ function EntryDetailPage() {
                 }
               />
             </Button>
-            <Button type="button" variant="secondary" size="sm" onClick={() => setEditing(true)}>
-              <Pencil className="h-3.5 w-3.5" />
-              Edit
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setVersionsOpen(true);
+                loadVersions();
+              }}
+              disabled={loadingVersions || versionsOpen}
+            >
+              Previous versions
             </Button>
+            {entry.type !== "reading" && (
+              <Button type="button" variant="secondary" size="sm" onClick={() => setEditing(true)}>
+                <Pencil className="h-3.5 w-3.5" />
+                Edit
+              </Button>
+            )}
           </div>
         </div>
       </header>
 
+      {versionsOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/30 p-4 sm:p-6">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="previous-versions-title"
+            className="w-full max-w-md rounded-lg border border-border bg-card p-6 text-card-foreground shadow-lg sm:p-8"
+          >
+            <h2 id="previous-versions-title" className="text-xl font-medium sm:text-2xl">
+              Previous versions
+            </h2>
+            <p className="mt-3 text-sm text-muted-foreground">
+              {versions.length === 0
+                ? "No previous versions yet."
+                : "Restore an earlier version of this piece."}
+            </p>
+            {loadingVersions ? (
+              <p className="mt-4 text-sm text-muted-foreground">Loading…</p>
+            ) : versions.length === 0 ? (
+              <p className="mt-4 text-sm text-muted-foreground">No previous versions yet.</p>
+            ) : (
+              <div className="mt-4 space-y-3 max-h-[60vh] overflow-y-auto sm:max-h-[70vh]">
+                {versions.map((version) => (
+                  <button
+                    key={version.id}
+                    type="button"
+                    onClick={() => restoreVersion(version)}
+                    disabled={restoring === version.id}
+                    className="w-full flex flex-col gap-2 rounded border border-input bg-background p-3 text-left text-sm text-foreground transition-colors hover:bg-accent disabled:opacity-50 disabled:pointer-events-none"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-medium">{formatEntryDate(version.created_at)}</span>
+                      {restoring === version.id && <span className="text-[10px] text-muted-foreground">Restoring…</span>}
+                    </div>
+                    <p className="line-clamp-2 text-muted-foreground">{version.body}</p>
+                  </button>
+                ))}
+              </div>
+            )}
+            <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <Button type="button" variant="outline" onClick={() => setVersionsOpen(false)}>
+                Close
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <article className="mx-auto max-w-2xl px-5 py-14 sm:py-20">
         <p className="text-xs uppercase text-muted-foreground">
-          {entry.type === "poem" ? "Poem" : "Journal"} · {formatEntryDate(entry.created_at)}
+          {entry.type === "reading" ? "Reading" : entry.type === "poem" ? "Poem" : "Journal"} ·
+          {formatEntryDate(entry.created_at)}
           {entry.updated_at !== entry.created_at && ` · edited ${formatEntryDate(entry.updated_at)}`}
           {entry.mood ? ` · ${entry.mood}` : ""}
         </p>
 
         <h1 className="mt-4 text-4xl font-medium tracking-tight text-foreground sm:text-5xl">
-          {entry.title || (entry.type === "poem" ? "Untitled poem" : "Untitled entry")}
+          {entry.title || (entry.type === "reading" ? "Untitled reading" : entry.type === "poem" ? "Untitled poem" : "Untitled entry")}
         </h1>
 
         <div
           className={`mt-10 text-base text-foreground/90 sm:text-lg ${
-            entry.type === "poem" ? "poem-text" : "journal-text"
+            entry.type === "reading" ? "poem-text" : entry.type === "poem" ? "poem-text" : "journal-text"
           }`}
         >
           {entry.body || <span className="italic text-muted-foreground">Empty page.</span>}
         </div>
+
+        {entry.type === "reading" && entry.poet && (
+          <p className="mt-12 text-base font-medium text-foreground sm:text-lg">
+            — {entry.poet}
+          </p>
+        )}
+        {entry.type === "reading" && entry.source && (
+          <p className="mt-1 text-sm text-muted-foreground sm:text-base">
+            Source: {entry.source}
+          </p>
+        )}
 
         {entry.tags.length > 0 && (
           <div className="mt-12 flex flex-wrap gap-2 border-t border-border/70 pt-5">

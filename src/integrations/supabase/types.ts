@@ -22,6 +22,8 @@ export type Database = {
           is_draft: boolean
           is_favorite: boolean
           mood: string | null
+          poet: string | null
+          source: string | null
           tags: string[]
           title: string
           type: string
@@ -36,6 +38,8 @@ export type Database = {
           is_draft?: boolean
           is_favorite?: boolean
           mood?: string | null
+          poet?: string | null
+          source?: string | null
           tags?: string[]
           title?: string
           type: string
@@ -49,6 +53,8 @@ export type Database = {
           is_draft?: boolean
           is_favorite?: boolean
           mood?: string | null
+          poet?: string | null
+          source?: string | null
           tags?: string[]
           title?: string
           type?: string
@@ -75,6 +81,34 @@ export type Database = {
           created_at?: string
           page_style?: string
           updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      entry_versions: {
+        Row: {
+          id: string
+          entry_id: string
+          user_id: string
+          title: string
+          body: string
+          created_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string
+          created_at?: string
+          entry_id: string
+          id?: string
+          title?: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          entry_id?: string
+          id?: string
+          title?: string
           user_id?: string
         }
         Relationships: []

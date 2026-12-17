@@ -84,6 +84,9 @@ function LibraryPage() {
   const allEntries = useMemo(() => entries, [entries]);
   const poemCount = allEntries.filter((entry) => entry.type === "poem").length;
   const journalCount = allEntries.filter((entry) => entry.type === "journal").length;
+  const readingEntries = entries.filter(
+    (entry) => entry.type === "reading" && !entry.is_draft,
+  );
 
   const metadataName = user.user_metadata["display_name"] ?? user.user_metadata["full_name"] ?? user.user_metadata["name"];
   const username =
@@ -258,6 +261,18 @@ function LibraryPage() {
               <h2 className="text-3xl font-medium text-foreground group-hover:text-primary">Drafts</h2>
               <p className="text-xs text-muted-foreground">
                 {drafts.length} {drafts.length === 1 ? "draft" : "drafts"}
+              </p>
+            </div>
+          </Link>
+          <Link
+            to="/read"
+            className="group flex-0 rounded-xl border border-border/80 bg-card p-6 transition-colors hover:border-primary/50 sm:p-7 flex flex-col items-center gap-3 min-w-[140px] min-h-[140px]"
+          >
+            <BookOpen className="h-6 w-6 text-primary" />
+            <div className="mt-1 text-center">
+              <h2 className="text-3xl font-medium text-foreground group-hover:text-primary">Read</h2>
+              <p className="text-xs text-muted-foreground">
+                {readingEntries.length} {readingEntries.length === 1 ? "reading" : "readings"}
               </p>
             </div>
           </Link>

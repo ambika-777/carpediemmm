@@ -103,6 +103,8 @@ function NewEntrySession({
         title: "",
         body: prompt ? `${prompt}\n\n` : "",
         mood: initialMood,
+        poet: null,
+        source: null,
         tags: [],
         is_favorite: false,
         is_draft: true,

@@ -16,9 +16,11 @@ import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedImportRouteImport } from './routes/_authenticated/import'
 import { Route as AuthenticatedJournalRouteImport } from './routes/_authenticated/journal'
 import { Route as AuthenticatedPoemsRouteImport } from './routes/_authenticated/poems'
+import { Route as AuthenticatedReadRouteImport } from './routes/_authenticated/read'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedWelcomeRouteImport } from './routes/_authenticated/welcome'
 import { Route as AuthenticatedEntryIdRouteImport } from './routes/_authenticated/entry.$id'
+import { Route as AuthenticatedReadNewRouteImport } from './routes/_authenticated/read_.new'
 import { Route as AuthenticatedWriteNewRouteImport } from './routes/_authenticated/write.new'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
@@ -55,6 +57,11 @@ const AuthenticatedPoemsRoute = AuthenticatedPoemsRouteImport.update({
   path: '/poems',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedReadRoute = AuthenticatedReadRouteImport.update({
+  id: '/read',
+  path: '/read',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -70,6 +77,11 @@ const AuthenticatedEntryIdRoute = AuthenticatedEntryIdRouteImport.update({
   path: '/entry/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedReadNewRoute = AuthenticatedReadNewRouteImport.update({
+  id: '/read_/new',
+  path: '/read/new',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedWriteNewRoute = AuthenticatedWriteNewRouteImport.update({
   id: '/write/new',
   path: '/write/new',
@@ -83,9 +95,11 @@ export interface FileRoutesByFullPath {
   '/import': typeof AuthenticatedImportRoute
   '/journal': typeof AuthenticatedJournalRoute
   '/poems': typeof AuthenticatedPoemsRoute
+  '/read': typeof AuthenticatedReadRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/entry/$id': typeof AuthenticatedEntryIdRoute
+  '/read/new': typeof AuthenticatedReadNewRoute
   '/write/new': typeof AuthenticatedWriteNewRoute
 }
 export interface FileRoutesByTo {
@@ -94,10 +108,12 @@ export interface FileRoutesByTo {
   '/import': typeof AuthenticatedImportRoute
   '/journal': typeof AuthenticatedJournalRoute
   '/poems': typeof AuthenticatedPoemsRoute
+  '/read': typeof AuthenticatedReadRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/welcome': typeof AuthenticatedWelcomeRoute
   '/': typeof AuthenticatedIndexRoute
   '/entry/$id': typeof AuthenticatedEntryIdRoute
+  '/read/new': typeof AuthenticatedReadNewRoute
   '/write/new': typeof AuthenticatedWriteNewRoute
 }
 export interface FileRoutesById {
@@ -108,10 +124,12 @@ export interface FileRoutesById {
   '/_authenticated/import': typeof AuthenticatedImportRoute
   '/_authenticated/journal': typeof AuthenticatedJournalRoute
   '/_authenticated/poems': typeof AuthenticatedPoemsRoute
+  '/_authenticated/read': typeof AuthenticatedReadRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/welcome': typeof AuthenticatedWelcomeRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/entry/$id': typeof AuthenticatedEntryIdRoute
+  '/_authenticated/read_/new': typeof AuthenticatedReadNewRoute
   '/_authenticated/write/new': typeof AuthenticatedWriteNewRoute
 }
 export interface FileRouteTypes {
@@ -123,9 +141,11 @@ export interface FileRouteTypes {
     | '/import'
     | '/journal'
     | '/poems'
+    | '/read'
     | '/settings'
     | '/welcome'
     | '/entry/$id'
+    | '/read/new'
     | '/write/new'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -134,10 +154,12 @@ export interface FileRouteTypes {
     | '/import'
     | '/journal'
     | '/poems'
+    | '/read'
     | '/settings'
     | '/welcome'
     | '/'
     | '/entry/$id'
+    | '/read/new'
     | '/write/new'
   id:
     | '__root__'
@@ -147,10 +169,12 @@ export interface FileRouteTypes {
     | '/_authenticated/import'
     | '/_authenticated/journal'
     | '/_authenticated/poems'
+    | '/_authenticated/read'
     | '/_authenticated/settings'
     | '/_authenticated/welcome'
     | '/_authenticated/'
     | '/_authenticated/entry/$id'
+    | '/_authenticated/read_/new'
     | '/_authenticated/write/new'
   fileRoutesById: FileRoutesById
 }
@@ -211,6 +235,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPoemsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/read': {
+      id: '/_authenticated/read'
+      path: '/read'
+      fullPath: '/read'
+      preLoaderRoute: typeof AuthenticatedReadRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/settings': {
       id: '/_authenticated/settings'
       path: '/settings'
@@ -232,6 +263,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedEntryIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/read_/new': {
+      id: '/_authenticated/read_/new'
+      path: '/read/new'
+      fullPath: '/read/new'
+      preLoaderRoute: typeof AuthenticatedReadNewRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/write/new': {
       id: '/_authenticated/write/new'
       path: '/write/new'
@@ -246,10 +284,12 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedImportRoute: typeof AuthenticatedImportRoute
   AuthenticatedJournalRoute: typeof AuthenticatedJournalRoute
   AuthenticatedPoemsRoute: typeof AuthenticatedPoemsRoute
+  AuthenticatedReadRoute: typeof AuthenticatedReadRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedWelcomeRoute: typeof AuthenticatedWelcomeRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedEntryIdRoute: typeof AuthenticatedEntryIdRoute
+  AuthenticatedReadNewRoute: typeof AuthenticatedReadNewRoute
   AuthenticatedWriteNewRoute: typeof AuthenticatedWriteNewRoute
 }
 
@@ -257,10 +297,12 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedImportRoute: AuthenticatedImportRoute,
   AuthenticatedJournalRoute: AuthenticatedJournalRoute,
   AuthenticatedPoemsRoute: AuthenticatedPoemsRoute,
+  AuthenticatedReadRoute: AuthenticatedReadRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedWelcomeRoute: AuthenticatedWelcomeRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedEntryIdRoute: AuthenticatedEntryIdRoute,
+  AuthenticatedReadNewRoute: AuthenticatedReadNewRoute,
   AuthenticatedWriteNewRoute: AuthenticatedWriteNewRoute,
 }
 
