@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { readTheme, applyTheme, resolveTheme, readFontSize, applyFontSize, FONT_PX } from "@/lib/preferences";
+import { readTheme, applyTheme, resolveTheme, readFontSize, applyFontSize } from "@/lib/preferences";
 
 export function ThemeManager() {
   useEffect(() => {

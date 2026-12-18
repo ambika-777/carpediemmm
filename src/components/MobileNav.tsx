@@ -6,6 +6,7 @@ import {
   Settings,
   Home,
 } from "lucide-react";
+import type { Register } from "@tanstack/react-router";
 
 interface NavItem {
   to: string;
@@ -40,7 +41,7 @@ export function MobileNav() {
           <Link
             key={item.to}
             to={item.to}
-            search={item.search}
+            search={item.search as never}
             className="flex flex-col items-center justify-center gap-1 text-[10px] font-medium transition-colors"
           >
             <Icon

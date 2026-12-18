@@ -337,14 +337,13 @@ export function EntryEditor({
             <div className="rounded-md border border-border flex items-center gap-0">
               <button
                 type="button"
-                onClick={() => setFontSize((prev) => Math.max(12, prev - 2))}
+                onClick={() => setFontSize(Math.max(12, fontSize - 2))}
                 className="px-2 py-1 text-xs border-r border-border text-muted-foreground hover:text-foreground hover:bg-accent"
                 aria-label="Smaller text"
               >
                 A−
               </button>
               <span
-                type="button"
                 onClick={() => setFontSize(18)}
                 className="px-2 py-1 text-xs text-foreground cursor-pointer select-none hover:bg-accent"
                 role="button"
@@ -360,7 +359,7 @@ export function EntryEditor({
               </span>
               <button
                 type="button"
-                onClick={() => setFontSize((prev) => Math.min(28, prev + 2))}
+                onClick={() => setFontSize(Math.min(28, fontSize + 2))}
                 className="px-2 py-1 text-xs text-muted-foreground hover:text-foreground hover:bg-accent"
                 aria-label="Larger text"
               >

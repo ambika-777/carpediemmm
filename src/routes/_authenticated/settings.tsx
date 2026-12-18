@@ -93,7 +93,7 @@ function SettingsPage() {
   const handleExport = async () => {
     setExportStatus("exporting");
     try {
-      const { data: entries } = await queryClient.fetchQuery({
+      const entries = await queryClient.fetchQuery({
         ...entriesQueryOptions,
       });
       if (entries.length === 0) return;
@@ -224,8 +224,8 @@ function SettingsPage() {
             <div className="flex items-center gap-2">
               <span className="text-[10px] text-muted-foreground">12</span>
               <Slider
-                value={fontSize}
-                onValueChange={(value) => setFontSize(value)}
+                value={[fontSize]}
+                onValueChange={(value) => setFontSize(value[0] ?? 18)}
                 min={12}
                 max={28}
                 step={1}
