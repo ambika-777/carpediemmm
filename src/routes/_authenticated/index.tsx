@@ -2,17 +2,14 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import {
-  BookOpen,
   ChevronDown,
   Download,
-  Feather,
   Import,
   LogOut,
   PenLine,
   RefreshCw,
   Search,
   Settings,
-  Sprout,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import {
@@ -31,6 +28,14 @@ import { PageStylePicker } from "@/components/PageStylePicker";
 import { MobileNav } from "@/components/MobileNav";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 
 type FilterTab = "all" | "poem" | "journal" | "favorites" | "drafts";
 
@@ -179,7 +184,7 @@ function LibraryPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background paper-grain">
       <header className="border-b border-border/70">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-5 py-5">
           <Link to="/" className="min-w-0 flex items-center gap-2.5 text-foreground">
@@ -230,51 +235,55 @@ function LibraryPage() {
         <section className="grid grid-cols-2 gap-3 sm:mt-10 sm:grid-cols-4" aria-label="Writing collections">
           <Link
             to="/poems"
-            className="group rounded-xl border border-border/80 bg-card px-3 py-5 transition-colors hover:border-primary/50 sm:p-7 flex flex-col items-center gap-3"
+            className="group rounded-xl border border-border/50 bg-card p-4 sm:p-6 transition-colors hover:border-primary/50 flex items-center gap-3"
           >
-            <Feather className="h-6 w-6 text-primary" />
-            <div className="mt-1 text-center">
-              <h2 className="text-xl sm:text-3xl font-medium text-foreground group-hover:text-primary">Poem</h2>
-              <p className="text-xs text-muted-foreground">
-                {poemCount} {poemCount === 1 ? "finished poem" : "finished poems"}
-              </p>
+            <div>
+              <h2 className="flex items-center gap-2 text-xl sm:text-3xl font-medium text-foreground group-hover:text-primary">
+                Poem
+                <span className="text-xs text-muted-foreground">
+                  {poemCount} {poemCount === 1 ? "finished poem" : "finished poems"}
+                </span>
+              </h2>
             </div>
           </Link>
           <Link
             to="/journal"
-            className="group rounded-xl border border-border/80 bg-card px-3 py-5 transition-colors hover:border-primary/50 sm:p-7 flex flex-col items-center gap-3"
+            className="group rounded-xl border border-border/50 bg-card p-4 sm:p-6 transition-colors hover:border-primary/50 flex items-center gap-3"
           >
-            <BookOpen className="h-6 w-6 text-primary" />
-            <div className="mt-1 text-center">
-              <h2 className="text-xl sm:text-3xl font-medium text-foreground group-hover:text-primary">Journal</h2>
-              <p className="text-xs text-muted-foreground">
-                {journalCount} {journalCount === 1 ? "finished entry" : "finished entries"}
-              </p>
+            <div>
+              <h2 className="flex items-center gap-2 text-xl sm:text-3xl font-medium text-foreground group-hover:text-primary">
+                Journal
+                <span className="text-xs text-muted-foreground">
+                  {journalCount} {journalCount === 1 ? "finished entry" : "finished entries"}
+                </span>
+              </h2>
             </div>
           </Link>
           <Link
             to="/"
             onClick={() => setTab("drafts")}
-            className="group rounded-xl border border-border/80 bg-card px-3 py-5 transition-colors hover:border-primary/50 sm:p-7 flex flex-col items-center gap-3"
+            className="group rounded-xl border border-border/50 bg-card p-4 sm:p-6 transition-colors hover:border-primary/50 flex items-center gap-3"
           >
-            <Sprout className="h-6 w-6 text-primary" />
-            <div className="mt-1 text-center">
-              <h2 className="text-xl sm:text-3xl font-medium text-foreground group-hover:text-primary">Drafts</h2>
-              <p className="text-xs text-muted-foreground">
-                {drafts.length} {drafts.length === 1 ? "draft" : "drafts"}
-              </p>
+            <div>
+              <h2 className="flex items-center gap-2 text-xl sm:text-3xl font-medium text-foreground group-hover:text-primary">
+                Drafts
+                <span className="text-xs text-muted-foreground">
+                  {drafts.length} {drafts.length === 1 ? "draft" : "drafts"}
+                </span>
+              </h2>
             </div>
           </Link>
           <Link
             to="/read"
-            className="group rounded-xl border border-border/80 bg-card px-3 py-5 transition-colors hover:border-primary/50 sm:p-7 flex flex-col items-center gap-3"
+            className="group rounded-xl border border-border/50 bg-card p-4 sm:p-6 transition-colors hover:border-primary/50 flex items-center gap-3"
           >
-            <BookOpen className="h-6 w-6 text-primary" />
-            <div className="mt-1 text-center">
-              <h2 className="text-xl sm:text-3xl font-medium text-foreground group-hover:text-primary">Read</h2>
-              <p className="text-xs text-muted-foreground">
-                {readingEntries.length} {readingEntries.length === 1 ? "reading" : "readings"}
-              </p>
+            <div>
+              <h2 className="flex items-center gap-2 text-xl sm:text-3xl font-medium text-foreground group-hover:text-primary">
+                Read
+                <span className="text-xs text-muted-foreground">
+                  {readingEntries.length} {readingEntries.length === 1 ? "reading" : "readings"}
+                </span>
+              </h2>
             </div>
           </Link>
         </section>
@@ -306,7 +315,7 @@ function LibraryPage() {
 
         <section className="mb-8 mt-12 space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="-mx-5 overflow-x-auto px-5 pb-1 no-scrollbar">
+            <div className="-mx-5 overflow-x-auto px-5 pb-1 no-scrollbar sm:hidden">
               <div className="flex items-center gap-1.5 sm:flex-wrap">
                 {(
                   [
@@ -334,85 +343,146 @@ function LibraryPage() {
               </div>
             </div>
 
-            <div className="relative w-full sm:w-64">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                type="search"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search titles and text…"
-                className="pl-8 text-sm"
-              />
-            </div>
-          </div>
-
-          <div className="-mx-5 overflow-x-auto px-5 pb-1 no-scrollbar">
-            <div className="flex items-center gap-1.5 sm:flex-wrap">
-              <span className="shrink-0 mr-1 text-xs text-muted-foreground">Mood:</span>
-              <button
-                type="button"
-                onClick={() => setMoodFilter(null)}
-                className="shrink-0 rounded-full border border-primary/40 bg-accent px-2.5 py-0.5 text-xs font-medium text-foreground"
-                aria-pressed={moodFilter === null}
-              >
-                Any
-              </button>
-              {PRIMARY_MOODS.map((mood) => (
-                <MoodFilterButton
-                  key={mood.value}
-                  label={mood.label}
-                  selected={moodFilter === mood.value}
-                  onClick={() => setMoodFilter(mood.value)}
+            <div className="flex items-center gap-2">
+              <div className="relative w-full sm:w-64">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  type="search"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
+                  placeholder="Search titles and text…"
+                  className="pl-8 text-sm"
                 />
-              ))}
+              </div>
+              <SheetTrigger asChild>
+                <Button type="button" variant="outline" size="sm" aria-label="Filters">
+                  Filter
+                  {(tab !== "all" || moodFilter !== null || activeTag !== null) && (
+                    <span className="absolute -top-1 -right-1 h-1.5 w-1.5 rounded-full bg-primary" />
+                  )}
+                </Button>
+              </SheetTrigger>
             </div>
           </div>
-          <button
-            type="button"
-            aria-label={showMoreMoods ? "Fewer mood filters" : "More mood filters"}
-            aria-expanded={showMoreMoods}
-            onClick={() => setShowMoreMoods((open) => !open)}
-            className="rounded-full p-1 text-muted-foreground hover:bg-secondary hover:text-foreground"
-          >
-            <ChevronDown className={`h-4 w-4 transition-transform ${showMoreMoods ? "rotate-180" : ""}`} />
-          </button>
-          {showMoreMoods &&
-            MORE_MOODS.map((mood) => (
-              <MoodFilterButton
-                key={mood.value}
-                label={mood.label}
-                selected={moodFilter === mood.value}
-                onClick={() => setMoodFilter(mood.value)}
-              />
-            ))}
 
-          {allTags.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1.5">
-              {activeTag && (
-                <button
-                  type="button"
-                  onClick={() => setActiveTag(null)}
-                  className="rounded-full border border-border px-2.5 py-0.5 text-xs text-muted-foreground hover:text-foreground"
-                >
-                  Clear tag
-                </button>
-              )}
-              {allTags.map((tag) => (
-                <button
-                  key={tag}
-                  type="button"
-                  onClick={() => setActiveTag(activeTag === tag ? null : tag)}
-                  className={
-                    activeTag === tag
-                      ? "rounded-full bg-accent px-2.5 py-0.5 text-xs font-medium text-foreground"
-                      : "rounded-full bg-secondary/70 px-2.5 py-0.5 text-xs text-muted-foreground hover:text-foreground"
-                  }
-                >
-                  #{tag}
-                </button>
-              ))}
-            </div>
-          )}
+          <Sheet>
+            <SheetContent side="bottom" className="sm:side-right sm:w-96 max-h-[85vh] overflow-y-auto">
+              <SheetHeader>
+                <SheetTitle>Filter</SheetTitle>
+                <SheetDescription>
+                  Narrow your library by type, mood, and tags.
+                </SheetDescription>
+              </SheetHeader>
+              <div className="space-y-6">
+                <div>
+                  <p className="mb-2 text-xs uppercase text-muted-foreground">Type</p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(
+                      [
+                        { id: "all", label: "All" },
+                        { id: "poem", label: "Poems" },
+                        { id: "journal", label: "Journal" },
+                        { id: "favorites", label: "Favourites" },
+                        { id: "drafts", label: "Drafts" },
+                      ] as const
+                    ).map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setTab(item.id)}
+                        className={
+                          "shrink-0 rounded-full border px-3.5 py-1 text-xs font-medium"
+                          + (tab === item.id
+                            ? " border-primary bg-accent text-primary-foreground"
+                            : " border-border/60 bg-secondary text-muted-foreground hover:text-foreground")
+                        }
+                      >
+                        {item.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <p className="mb-2 text-xs uppercase text-muted-foreground">Mood</p>
+                  <div className="flex items-start gap-1.5 flex-wrap">
+                    <button
+                      type="button"
+                      onClick={() => setMoodFilter(null)}
+                      className="shrink-0 rounded-full border border-primary/40 bg-accent px-2.5 py-0.5 text-xs font-medium text-foreground"
+                      aria-pressed={moodFilter === null}
+                    >
+                      Any
+                    </button>
+                    {PRIMARY_MOODS.map((mood) => (
+                      <MoodFilterButton
+                        key={mood.value}
+                        label={mood.label}
+                        selected={moodFilter === mood.value}
+                        onClick={() => setMoodFilter(mood.value)}
+                      />
+                    ))}
+                    <button
+                      type="button"
+                      aria-label={showMoreMoods ? "Fewer mood filters" : "More mood filters"}
+                      aria-expanded={showMoreMoods}
+                      onClick={() => setShowMoreMoods((open) => !open)}
+                      className="rounded-full p-1 text-muted-foreground hover:bg-secondary hover:text-foreground"
+                    >
+                      <ChevronDown className={`h-4 w-4 transition-transform ${showMoreMoods ? "rotate-180" : ""}`} />
+                    </button>
+                    {showMoreMoods &&
+                      MORE_MOODS.map((mood) => (
+                        <MoodFilterButton
+                          key={mood.value}
+                          label={mood.label}
+                          selected={moodFilter === mood.value}
+                          onClick={() => setMoodFilter(mood.value)}
+                        />
+                      ))}
+                  </div>
+                </div>
+
+                {allTags.length > 0 && (
+                  <div>
+                    <p className="mb-2 text-xs uppercase text-muted-foreground">Tags</p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {activeTag && (
+                        <button
+                          type="button"
+                          onClick={() => setActiveTag(null)}
+                          className="rounded-full border border-border px-2.5 py-0.5 text-xs text-muted-foreground hover:text-foreground"
+                        >
+                          Clear tag
+                        </button>
+                      )}
+                      {allTags.map((tag) => (
+                        <button
+                          key={tag}
+                          type="button"
+                          onClick={() => setActiveTag(activeTag === tag ? null : tag)}
+                          className={
+                            activeTag === tag
+                              ? "rounded-full bg-accent px-2.5 py-0.5 text-xs font-medium text-foreground"
+                              : "rounded-full bg-secondary/70 px-2.5 py-0.5 text-xs text-muted-foreground hover:text-foreground"
+                          }
+                        >
+                          #{tag}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+              <SheetFooter>
+                <SheetClose asChild>
+                  <Button type="button" variant="outline" size="sm">
+                    Done
+                  </Button>
+                </SheetClose>
+              </SheetFooter>
+            </SheetContent>
+          </Sheet>
         </section>
 
         {filtered.length === 0 ? (

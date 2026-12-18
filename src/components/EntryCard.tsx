@@ -63,7 +63,7 @@ export function EntryCard({ entry }: { entry: Entry }) {
             {entry.mood}
           </span>
         )}
-        <p className="text-[11px] leading-relaxed text-muted-foreground">
+        <p className="font-serif uppercase tracking-wide text-[11px] text-muted-foreground">
           {formatEntryDate(entry.created_at)}{entry.updated_at !== entry.created_at && ` · edited ${formatEntryDate(entry.updated_at)}`}
         </p>
         {entry.tags.length > 0 && (

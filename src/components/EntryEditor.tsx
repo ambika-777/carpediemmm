@@ -11,7 +11,7 @@ import {
   formatEntryDate,
 } from "@/lib/entries";
 import { Button } from "@/components/ui/button";
-import { useFontSize, FONT_PX, type FontSizeChoice } from "@/lib/preferences";
+import { useFontSize } from "@/lib/preferences";
 
 interface EntryEditorProps {
   initial: EntryDraft & {
@@ -56,7 +56,7 @@ export function EntryEditor({
   const [doneSaving, setDoneSaving] = useState(false);
   const [fontSize, setFontSize] = useFontSize();
 
-  const textareaStyle = { fontSize: `${FONT_PX[fontSize]}px` };
+  const textareaStyle = { fontSize: `${fontSize}px` };
 
   const firstRender = useRef(true);
   const saveTimerRef = useRef<number | null>(null);
@@ -277,7 +277,7 @@ export function EntryEditor({
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background paper-grain">
       <header className="sticky top-0 z-10 border-b border-border/70 bg-background/90 backdrop-blur-sm">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-5 py-3">
           <Link
@@ -289,16 +289,8 @@ export function EntryEditor({
           </Link>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
-            <span className="hidden sm:block text-xs text-muted-foreground" aria-live="polite">
-              {saveState === "saving"
-                ? "Saving…"
-                : saveState === "saved"
-                  ? "Saved"
-                  : saveState === "error"
-                    ? "Save failed"
-                    : initial.created_at
-                      ? formatEntryDate(initial.created_at)
-                      : "Unsaved draft"}
+            <span className="hidden sm:block text-xs text-muted-foreground transition-opacity duration-300" aria-live="polite">
+              {saveState === "saving" ? "Saving" : saveState === "saved" ? "Saved" : ""}
             </span>
 
             <Button
@@ -345,31 +337,32 @@ export function EntryEditor({
             <div className="rounded-md border border-border flex items-center gap-0">
               <button
                 type="button"
-                onClick={() => setFontSize((prev: FontSizeChoice) => {
-                  if (prev === "large") return "small";
-                  if (prev === "medium") return "large";
-                  return "medium";
-                })}
-                className={`px-2 py-1 text-xs border-r border-border ${
-                  fontSize === "small" ? "bg-primary text-primary-foreground" : "text-foreground"
-                }`}
+                onClick={() => setFontSize((prev) => Math.max(12, prev - 2))}
+                className="px-2 py-1 text-xs border-r border-border text-muted-foreground hover:text-foreground hover:bg-accent"
                 aria-label="Smaller text"
-                disabled={fontSize === "small"}
               >
-                A-
+                A−
               </button>
+              <span
+                type="button"
+                onClick={() => setFontSize(18)}
+                className="px-2 py-1 text-xs text-foreground cursor-pointer select-none hover:bg-accent"
+                role="button"
+                tabIndex={0}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    setFontSize(18);
+                  }
+                }}
+              >
+                {fontSize} px
+              </span>
               <button
                 type="button"
-                onClick={() => setFontSize((prev: FontSizeChoice) => {
-                  if (prev === "small") return "medium";
-                  if (prev === "large") return "small";
-                  return "large";
-                })}
-                className={`px-2 py-1 text-xs ${
-                  fontSize === "large" ? "bg-primary text-primary-foreground" : "text-foreground"
-                }`}
+                onClick={() => setFontSize((prev) => Math.min(28, prev + 2))}
+                className="px-2 py-1 text-xs text-muted-foreground hover:text-foreground hover:bg-accent"
                 aria-label="Larger text"
-                disabled={fontSize === "large"}
               >
                 A+
               </button>
@@ -386,96 +379,108 @@ export function EntryEditor({
       </header>
 
       <main className="mx-auto max-w-2xl px-5 py-10 sm:py-14">
-        <div className="mb-8 flex flex-wrap items-center gap-2">
-          {type !== "reading" &&
-            (["poem", "journal"] as const).map((kind) => (
-              <button
-                key={kind}
-                type="button"
-                onClick={() => setType(kind)}
-                className={
-                  type === kind
-                    ? "rounded-full bg-primary px-3.5 py-1 text-xs font-medium text-primary-foreground"
-                    : "rounded-full bg-secondary px-3.5 py-1 text-xs text-muted-foreground hover:text-foreground"
+        <div className="max-w-[65ch] mx-auto">
+          <input
+            type="text"
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            placeholder={type === "poem" ? "Untitled poem…" : "Title for today…"}
+            className="w-full bg-transparent font-serif text-4xl font-medium tracking-tight text-foreground placeholder:text-muted-foreground/50 focus:outline-none sm:text-5xl"
+          />
+
+          <textarea
+            value={body}
+            onChange={(event) => setBody(event.target.value)}
+            placeholder={
+              type === "poem"
+                ? "Begin a line, leave room for the quiet…"
+                : "Write whatever is on your mind today…"
+            }
+            rows={16}
+            style={textareaStyle}
+            className={`mt-6 w-full resize-none bg-transparent text-foreground placeholder:text-muted-foreground/50 focus:outline-none sm:text-lg leading-1.9 ${
+              type === "poem" ? "poem-text" : "journal-text"
+            }`}
+          />
+
+          <details className="mt-8 border border-border/70 rounded-lg">
+            <summary className="flex items-center justify-between gap-2 cursor-pointer list-none font-medium text-foreground">
+              <span>Details</span>
+              <span className="text-xs text-muted-foreground">
+                {type === "poem" ? "Poem" : type === "journal" ? "Journal" : "Reading"}{
+                  mood ? ` · ${mood}` : ""
                 }
-              >
-                {kind === "poem" ? "Poem" : "Journal"}
-              </button>
-            ))}
+              </span>
+            </summary>
+            <div className="p-4 pt-2">
+              <div className="mb-4 flex flex-wrap items-center gap-2">
+                {type !== "reading" &&
+                  (["poem", "journal"] as const).map((kind) => (
+                    <button
+                      key={kind}
+                      type="button"
+                      onClick={() => setType(kind)}
+                      className={
+                        type === kind
+                          ? "rounded-full bg-primary px-3.5 py-1 text-xs font-medium text-primary-foreground"
+                          : "rounded-full bg-secondary px-3.5 py-1 text-xs text-muted-foreground hover:text-foreground"
+                      }
+                    >
+                      {kind === "poem" ? "Poem" : "Journal"}
+                    </button>
+                  ))}
 
-          <span className="mx-1 text-border">|</span>
+                <span className="mx-1 text-border">|</span>
 
-          {PRIMARY_MOODS.map(renderMood)}
-          <button
-            type="button"
-            aria-label={showMoreMoods ? "Fewer moods" : "More moods"}
-            aria-expanded={showMoreMoods}
-            onClick={() => setShowMoreMoods((open) => !open)}
-            className="rounded-full p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground"
-          >
-            <ChevronDown
-              className={`h-4 w-4 transition-transform ${showMoreMoods ? "rotate-180" : ""}`}
-            />
-          </button>
-          {showMoreMoods && MORE_MOODS.map(renderMood)}
-        </div>
-
-        <input
-          type="text"
-          value={title}
-          onChange={(event) => setTitle(event.target.value)}
-          placeholder={type === "poem" ? "Untitled poem…" : "Title for today…"}
-          className="w-full bg-transparent font-serif text-4xl font-medium tracking-tight text-foreground placeholder:text-muted-foreground/50 focus:outline-none sm:text-5xl"
-        />
-
-        <textarea
-          value={body}
-          onChange={(event) => setBody(event.target.value)}
-          placeholder={
-            type === "poem"
-              ? "Begin a line, leave room for the quiet…"
-              : "Write whatever is on your mind today…"
-          }
-          rows={16}
-          style={textareaStyle}
-          className={`mt-6 w-full resize-none bg-transparent text-foreground placeholder:text-muted-foreground/50 focus:outline-none sm:text-lg ${
-            type === "poem" ? "poem-text" : "journal-text"
-          }`}
-        />
-
-        <div className="mt-8 border-t border-border/70 pt-5">
-          <div className="flex flex-wrap items-center gap-2">
-            {tags.map((tag) => (
-              <span
-                key={tag}
-                className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-0.5 text-xs text-secondary-foreground"
-              >
-                #{tag}
+                {PRIMARY_MOODS.map(renderMood)}
                 <button
                   type="button"
-                  aria-label={`Remove tag ${tag}`}
-                  onClick={() => setTags(tags.filter((item) => item !== tag))}
-                  className="text-muted-foreground hover:text-foreground"
+                  aria-label={showMoreMoods ? "Fewer moods" : "More moods"}
+                  aria-expanded={showMoreMoods}
+                  onClick={() => setShowMoreMoods((open) => !open)}
+                  className="rounded-full p-1.5 text-muted-foreground hover:bg-secondary hover:text-foreground"
                 >
-                  <X className="h-3 w-3" />
+                  <ChevronDown
+                    className={`h-4 w-4 transition-transform ${showMoreMoods ? "rotate-180" : ""}`}
+                  />
                 </button>
-              </span>
-            ))}
-            <input
-              type="text"
-              value={tagInput}
-              onChange={(event) => setTagInput(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" || event.key === ",") {
-                  event.preventDefault();
-                  addTag();
-                }
-              }}
-              onBlur={addTag}
-              placeholder="Add a tag…"
-              className="w-28 bg-transparent text-xs text-foreground placeholder:text-muted-foreground/60 focus:outline-none"
-            />
-          </div>
+                {showMoreMoods && MORE_MOODS.map(renderMood)}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="inline-flex items-center gap-1 rounded-full bg-secondary px-2.5 py-0.5 text-xs text-secondary-foreground"
+                  >
+                    #{tag}
+                    <button
+                      type="button"
+                      aria-label={`Remove tag ${tag}`}
+                      onClick={() => setTags(tags.filter((item) => item !== tag))}
+                      className="text-muted-foreground hover:text-foreground"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  </span>
+                ))}
+                <input
+                  type="text"
+                  value={tagInput}
+                  onChange={(event) => setTagInput(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === ",") {
+                      event.preventDefault();
+                      addTag();
+                    }
+                  }}
+                  onBlur={addTag}
+                  placeholder="Add a tag…"
+                  className="w-28 bg-transparent text-xs text-foreground placeholder:text-muted-foreground/60 focus:outline-none"
+                />
+              </div>
+            </div>
+          </details>
         </div>
       </main>
 

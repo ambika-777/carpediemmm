@@ -8,7 +8,8 @@ import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { useTheme, useFontSize, ThemeChoice, FontSizeChoice } from "@/lib/preferences";
+import { useTheme, useFontSize, ThemeChoice } from "@/lib/preferences";
+import { Slider } from "@/components/ui/slider";
 import { PAGE_STYLES, type PageStyle, DEFAULT_PAGE_STYLE, notebookPreferenceQueryOptions, savePageStyle } from "@/lib/notebook-preferences";
 import { entriesQueryOptions } from "@/lib/entries";
 
@@ -143,18 +144,6 @@ function SettingsPage() {
     { value: "old-fashioned", label: "Old fashioned", icon: PenLine },
   ];
 
-  const fontSizeChips: { value: FontSizeChoice; label: string }[] = [
-    { value: "small", label: "Small" },
-    { value: "medium", label: "Medium" },
-    { value: "large", label: "Large" },
-  ];
-
-  const fontSizePreviewText = {
-    small: "The quick brown fox",
-    medium: "The quick brown fox",
-    large: "The quick brown fox",
-  };
-
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b border-border/70">
@@ -229,32 +218,24 @@ function SettingsPage() {
         <section className="mb-10">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-lg font-medium text-foreground">Text size</h2>
+            <span className="text-sm font-medium text-foreground">{fontSize} px</span>
           </div>
-          <div className="flex flex-wrap gap-2 mb-4" role="radiogroup" aria-label="Text size">
-            {fontSizeChips.map(({ value, label }) => (
-              <button
-                key={value}
-                type="button"
-                role="radio"
-                aria-checked={fontSize === value}
-                onClick={() => setFontSize(value)}
-                className={
-                  fontSize === value
-                    ? "rounded-full border border-primary/40 bg-accent px-3 py-1.5 text-xs font-medium text-foreground"
-                    : "rounded-full border border-border px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground hover:bg-secondary/50"
-                }
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-          <div
-            className={`rounded-lg border border-border/80 bg-card p-4 font-reading transition-all duration-200 ${
-              fontSize === "small" ? "text-sm" : fontSize === "medium" ? "text-base" : "text-lg"
-            }`}
-            aria-live="polite"
-          >
-            {fontSizePreviewText[fontSize]}
+          <div className="flex flex-col gap-2" role="radiogroup" aria-label="Text size">
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] text-muted-foreground">12</span>
+              <Slider
+                value={fontSize}
+                onValueChange={(value) => setFontSize(value)}
+                min={12}
+                max={28}
+                step={1}
+                className="w-full"
+              />
+              <span className="text-[10px] text-muted-foreground">28</span>
+            </div>
+            <div className="rounded-lg border border-border/80 bg-card p-4 font-reading transition-all duration-200" style={{ fontSize: `${fontSize}px` }} aria-live="polite">
+              The quick brown fox
+            </div>
           </div>
         </section>
 
