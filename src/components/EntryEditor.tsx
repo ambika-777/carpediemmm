@@ -12,6 +12,7 @@ import {
 } from "@/lib/entries";
 import { Button } from "@/components/ui/button";
 import { useFontSize } from "@/lib/preferences";
+import { RhymePanel } from "@/components/RhymePanel";
 
 interface EntryEditorProps {
   initial: EntryDraft & {
@@ -55,6 +56,8 @@ export function EntryEditor({
   const [startingNew, setStartingNew] = useState(false);
   const [doneSaving, setDoneSaving] = useState(false);
   const [fontSize, setFontSize] = useFontSize();
+  const [showRhymePanel, setShowRhymePanel] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   const textareaStyle = { fontSize: `${fontSize}px` };
 
@@ -90,6 +93,33 @@ export function EntryEditor({
       is_favorite: isFavorite,
       is_draft: initial.is_draft,
     };
+  }
+
+  function insertRhymedWord(word: string) {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+    const pos = textarea.selectionStart;
+    const textBefore = body.slice(0, pos);
+    const match = textBefore.match(/([a-zA-Z']+)$/);
+    const matchedWord = match?.[1];
+    if (matchedWord) {
+      const start = pos - matchedWord.length;
+      const newBody = body.slice(0, start) + word + body.slice(pos);
+      setBody(newBody);
+      // Move cursor after inserted word
+      setTimeout(() => {
+        textarea.selectionStart = textarea.selectionEnd = start + word.length;
+        textarea.focus();
+      }, 0);
+    } else {
+      // No word to replace, just insert at cursor
+      const newBody = body.slice(0, pos) + word + body.slice(pos);
+      setBody(newBody);
+      setTimeout(() => {
+        textarea.selectionStart = textarea.selectionEnd = pos + word.length;
+        textarea.focus();
+      }, 0);
+    }
   }
 
   function clearPendingTimer() {
@@ -293,6 +323,15 @@ export function EntryEditor({
               {saveState === "saving" ? "Saving" : saveState === "saved" ? "Saved" : ""}
             </span>
 
+            <button
+              type="button"
+              onClick={() => setShowRhymePanel((open) => !open)}
+              className="text-xs text-muted-foreground hover:text-foreground hover:underline transition-colors"
+              aria-label={showRhymePanel ? "Hide rhyme panel" : "Show rhyme panel"}
+            >
+              {showRhymePanel ? "hide rhymes" : "show rhymes"}
+            </button>
+
             <Button
               type="button"
               variant="ghost"
@@ -377,6 +416,14 @@ export function EntryEditor({
         </span>
       </header>
 
+      <RhymePanel
+        isOpen={showRhymePanel}
+        onClose={() => setShowRhymePanel(false)}
+        editorRef={textareaRef}
+        body={body}
+        onInsert={insertRhymedWord}
+      />
+
       <main className="mx-auto max-w-2xl px-5 py-10 sm:py-14">
         <div className="max-w-[65ch] mx-auto">
           <input
@@ -388,6 +435,7 @@ export function EntryEditor({
           />
 
           <textarea
+            ref={textareaRef}
             value={body}
             onChange={(event) => setBody(event.target.value)}
             placeholder={
