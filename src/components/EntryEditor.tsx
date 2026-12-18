@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, Check, ChevronDown, Star, Trash2, X } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, Clipboard, Minus, Plus, Star, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import {
   MORE_MOODS,
@@ -11,6 +11,7 @@ import {
   formatEntryDate,
 } from "@/lib/entries";
 import { Button } from "@/components/ui/button";
+import { useFontSize, FONT_PX, type FontSizeChoice } from "@/lib/preferences";
 
 interface EntryEditorProps {
   initial: EntryDraft & {
@@ -53,6 +54,9 @@ export function EntryEditor({
   const [pendingMood, setPendingMood] = useState<{ value: string | null } | null>(null);
   const [startingNew, setStartingNew] = useState(false);
   const [doneSaving, setDoneSaving] = useState(false);
+  const [fontSize, setFontSize] = useFontSize();
+
+  const textareaStyle = { fontSize: `${FONT_PX[fontSize]}px` };
 
   const firstRender = useRef(true);
   const saveTimerRef = useRef<number | null>(null);
@@ -392,6 +396,69 @@ export function EntryEditor({
           className="w-full bg-transparent font-serif text-4xl font-medium tracking-tight text-foreground placeholder:text-muted-foreground/50 focus:outline-none sm:text-5xl"
         />
 
+        <div className="flex items-center gap-2 mt-3">
+          <button
+            onClick={() => setFontSize((prev: FontSizeChoice) => {
+              if (prev === "large") return "small";
+              if (prev === "medium") return "large";
+              return "medium";
+            })}
+            className={`px-2 py-1 rounded text-xs ${
+              fontSize === "small" ? "bg-primary text-primary-foreground" : fontSize === "medium" ? "bg-secondary text-muted-foreground" : "border border-border text-foreground"
+            }`}
+            disabled={fontSize === "small"}
+          >
+            A-
+          </button>
+          <span className="text-xs text-muted-foreground">/</span>
+          <button
+            onClick={() => setFontSize((prev: FontSizeChoice) => {
+              if (prev === "small") return "medium";
+              if (prev === "large") return "small";
+              return "large";
+            })}
+            className={`px-2 py-1 rounded text-xs ${
+              fontSize === "small" ? "bg-secondary text-muted-foreground" : fontSize === "medium" ? "bg-primary text-primary-foreground" : "border border-border text-foreground"
+            }`}
+            disabled={fontSize === "large"}
+          >
+            A+
+          </button>
+          <button
+            onClick={() => {
+              const textarea = document.querySelector('textarea');
+              if (textarea) {
+                textarea.select();
+              }
+            }}
+            className="px-2 py-1 rounded text-xs border border-border text-foreground hover:bg-secondary hover:text-foreground"
+            title="Select all"
+          >
+            Select all
+          </button>
+          <button
+            onClick={() => {
+              navigator.clipboard.readText().then(
+                (text) => {
+                  const textarea = document.querySelector('textarea');
+                  if (textarea) {
+                    const start = textarea.selectionStart;
+                    textarea.value = textarea.value.slice(0, start) + text + textarea.value.slice(textarea.selectionEnd);
+                    textarea.selectionStart = textarea.selectionEnd = start + text.length;
+                  }
+                },
+                () => {
+                  toast.error("Long press to paste instead");
+                }
+              );
+            }}
+            className="px-2 py-1 rounded text-xs border border-border text-foreground hover:bg-secondary hover:text-foreground"
+            title="Paste"
+          >
+            Paste
+          </button>
+        </div>
+
         <textarea
           value={body}
           onChange={(event) => setBody(event.target.value)}
@@ -401,7 +468,8 @@ export function EntryEditor({
               : "Write whatever is on your mind today…"
           }
           rows={16}
-          className={`mt-6 w-full resize-none bg-transparent text-base text-foreground placeholder:text-muted-foreground/50 focus:outline-none sm:text-lg ${
+          style={textareaStyle}
+          className={`mt-6 w-full resize-none bg-transparent text-foreground placeholder:text-muted-foreground/50 focus:outline-none sm:text-lg ${
             type === "poem" ? "poem-text" : "journal-text"
           }`}
         />

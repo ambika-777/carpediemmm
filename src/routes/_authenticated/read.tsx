@@ -4,6 +4,7 @@ import { ArrowLeft, BookOpen, PenLine } from "lucide-react";
 import { entriesQueryOptions } from "@/lib/entries";
 import { EntryCard } from "@/components/EntryCard";
 import { Button } from "@/components/ui/button";
+import { MobileNav } from "@/components/MobileNav";
 
 export const Route = createFileRoute("/_authenticated/read")({
   loader: ({ context }) => context.queryClient.ensureQueryData(entriesQueryOptions),
@@ -54,7 +55,7 @@ function ReadPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl px-5 py-10 sm:py-14">
+      <main className="mx-auto max-w-4xl px-5 pb-20 sm:pb-0 sm:py-14 pb-20 sm:pb-0">
         <BookOpen className="h-6 w-6 text-primary" />
         <h1 className="mt-4 text-4xl font-medium tracking-tight text-foreground sm:text-5xl">
           Read
@@ -78,6 +79,7 @@ function ReadPage() {
           </div>
         )}
       </main>
+      <MobileNav />
     </div>
   );
 }

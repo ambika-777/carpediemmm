@@ -28,6 +28,7 @@ import {
 import { getDailyQuietLine, getWeeklyRememberedPoem } from "@/lib/home";
 import { EntryCard } from "@/components/EntryCard";
 import { PageStylePicker } from "@/components/PageStylePicker";
+import { MobileNav } from "@/components/MobileNav";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -187,37 +188,38 @@ function LibraryPage() {
           </Link>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <span className="hidden lg:inline text-xs text-muted-foreground">{user.email}</span>
-            <Button type="button" variant="ghost" size="sm" className="px-2 sm:px-3" onClick={handleExport}>
-              <Download className="h-4 w-4" />
-              <span className="hidden sm:inline">Export all</span>
-            </Button>
-            <Button asChild size="sm" className="px-2 sm:px-3">
+            {/* On phone, "New piece" shows next to the logo */}
+            <Button asChild size="sm" className="px-2 sm:hidden">
               <Link to="/write/new" search={{ type: undefined, prompt: undefined, mood: undefined }}>
                 <PenLine className="h-4 w-4" />
-                <span className="hidden sm:inline">New piece</span>
+                <span className="inline">New piece</span>
               </Link>
             </Button>
-            <Button asChild size="sm" className="px-2 sm:px-3">
-              <Link to="/settings">
-                <Settings className="h-4 w-4" />
-                <span className="hidden sm:inline">Settings</span>
-              </Link>
-            </Button>
-            <Button asChild size="sm" className="px-2 sm:px-3">
-              <Link to="/import">
-                <Import className="h-4 w-4" />
-                <span className="hidden sm:inline">Import</span>
-              </Link>
-            </Button>
-            <Button type="button" variant="ghost" size="icon" aria-label="Sign out" onClick={handleSignOut}>
-              <LogOut className="h-4 w-4 text-muted-foreground" />
-            </Button>
+
+            <span className="hidden lg:inline text-xs text-muted-foreground">{user.email}</span>
+            {/* Header icon row becomes hidden sm:flex on larger screens */}
+            <div className="hidden sm:flex items-center gap-2">
+              <Button asChild size="sm" className="px-2">
+                <Link to="/settings">
+                  <Settings className="h-4 w-4" />
+                  <span>Settings</span>
+                </Link>
+              </Button>
+              <Button asChild size="sm" className="px-2">
+                <Link to="/import">
+                  <Import className="h-4 w-4" />
+                  <span>Import</span>
+                </Link>
+              </Button>
+              <Button type="button" variant="ghost" size="icon" aria-label="Sign out" onClick={handleSignOut}>
+                <LogOut className="h-4 w-4 text-muted-foreground" />
+              </Button>
+            </div>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl px-5 py-10 sm:py-14">
+      <main className="mx-auto max-w-4xl px-5 pb-20 sm:pb-0 sm:py-14">
         <section>
           <p className="text-xs uppercase text-muted-foreground">Your space</p>
           <h1 className="mt-3 text-4xl font-medium tracking-tight text-foreground sm:text-5xl">
@@ -448,6 +450,7 @@ function LibraryPage() {
           </div>
         )}
       </main>
+      <MobileNav />
     </div>
   );
 }
