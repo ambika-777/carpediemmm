@@ -317,34 +317,6 @@ function LibraryPage() {
 
         <section className="mb-8 mt-12 space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="-mx-5 overflow-x-auto px-5 pb-1 no-scrollbar sm:hidden">
-              <div className="flex items-center gap-1.5 sm:flex-wrap">
-                {(
-                  [
-                    { id: "all", label: "All" },
-                    { id: "poem", label: "Poems" },
-                    { id: "journal", label: "Journal" },
-                    { id: "favorites", label: "Favourites" },
-                    { id: "drafts", label: "Drafts" },
-                  ] as const
-                ).map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setTab(item.id)}
-                    className={
-                      "shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium"
-                      + (tab === item.id
-                        ? " bg-primary text-primary-foreground"
-                        : " bg-secondary text-muted-foreground hover:text-foreground")
-                    }
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
             <div className="flex items-center gap-2">
               <div className="relative w-full sm:w-64">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
@@ -356,20 +328,17 @@ function LibraryPage() {
                   className="pl-8 text-sm"
                 />
               </div>
-              <SheetTrigger asChild>
-                <Button type="button" variant="outline" size="sm" aria-label="Filters">
-                  Filter
-                  {(tab !== "all" || moodFilter !== null || activeTag !== null) && (
-                    <span className="absolute -top-1 -right-1 h-1.5 w-1.5 rounded-full bg-primary" />
-                  )}
-                </Button>
-              </SheetTrigger>
-            </div>
-          </div>
-
-          <Sheet>
-            <SheetContent side="bottom" className="sm:side-right sm:w-96 max-h-[85vh] overflow-y-auto">
-              <SheetHeader>
+              <Sheet>
+                <SheetTrigger asChild>
+                  <Button type="button" variant="outline" size="sm" aria-label="Filters">
+                    Filter
+                    {(tab !== "all" || moodFilter !== null || activeTag !== null) && (
+                      <span className="absolute -top-1 -right-1 h-1.5 w-1.5 rounded-full bg-primary" />
+                    )}
+                  </Button>
+                </SheetTrigger>
+                <SheetContent side="bottom" className="sm:side-right sm:w-96 max-h-[85vh] overflow-y-auto">
+                  <SheetHeader>
                 <SheetTitle>Filter</SheetTitle>
                 <SheetDescription>
                   Narrow your library by type, mood, and tags.
@@ -485,7 +454,9 @@ function LibraryPage() {
               </SheetFooter>
             </SheetContent>
           </Sheet>
-        </section>
+        </div>
+      </div>
+    </section>
 
         {filtered.length === 0 ? (
           <div className="rounded-lg border border-dashed border-border py-16 text-center">
