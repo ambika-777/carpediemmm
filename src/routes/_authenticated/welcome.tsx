@@ -69,7 +69,7 @@ function WelcomePage() {
           </p>
         </div>
 
-        <form onSubmit={e => e.preventDefault()} className="rounded-lg border border-border bg-card p-6">
+        <form onSubmit={e => { e.preventDefault(); void handleContinue(); }} className="rounded-lg border border-border bg-card p-6">
           <div className="space-y-4">
             <div>
               <Label htmlFor="name">Name</Label>

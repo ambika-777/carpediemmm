@@ -165,11 +165,10 @@ function SettingsPage() {
             <Feather className="h-5 w-5 text-primary" />
             <span className="font-serif text-2xl font-medium tracking-tight">Lambent</span>
           </Link>
-          <span className="hidden sm:block text-xs text-muted-foreground">{user.email}</span>
         </div>
       </header>
 
-      <main className="mx-auto max-w-2xl px-5 pb-20 sm:pb-0 sm:py-10">
+      <main className="mx-auto max-w-2xl px-5 py-8 pb-24 sm:py-10 sm:pb-10">
         <h1 className="text-3xl font-medium tracking-tight text-foreground mb-8">Settings</h1>
 
         {/* Appearance section */}

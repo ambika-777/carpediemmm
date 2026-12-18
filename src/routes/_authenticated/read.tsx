@@ -55,7 +55,7 @@ function ReadPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl px-5 pb-20 sm:pb-0 sm:py-14 pb-20 sm:pb-0">
+      <main className="mx-auto max-w-4xl px-5 pb-20 sm:pb-0 sm:py-14">
         <BookOpen className="h-6 w-6 text-primary" />
         <h1 className="mt-4 text-4xl font-medium tracking-tight text-foreground sm:text-5xl">
           Read

@@ -93,7 +93,7 @@ function LibraryPage() {
   const username =
     typeof metadataName === "string" && metadataName.trim()
       ? metadataName.trim()
-      : (user.email?.split("@")[0] ?? "writer");
+      : "writer";
 
   const allTags = useMemo(() => {
     const tags = new Set<string>();
@@ -196,7 +196,6 @@ function LibraryPage() {
               </Link>
             </Button>
 
-            <span className="hidden lg:inline text-xs text-muted-foreground">{user.email}</span>
             {/* Header icon row becomes hidden sm:flex on larger screens */}
             <div className="hidden sm:flex items-center gap-2">
               <Button asChild size="sm" className="px-2">

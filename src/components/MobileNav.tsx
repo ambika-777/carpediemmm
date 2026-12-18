@@ -25,11 +25,14 @@ export function MobileNav() {
   const location = useLocation();
 
   function isActive(to: string): boolean {
-    return location.pathname === to;
+    const p = location.pathname;
+    if (to === "/") return p === "/" || p === "/poems" || p === "/journal" || p.startsWith("/entry");
+    if (to === "/write/new") return p.startsWith("/write");
+    return p === to;
   }
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 flex justify-around border-t border-border/60 bg-background/80 backdrop-blur-md px-4 py-2.5 sm:hidden">
+    <nav className="fixed bottom-0 left-0 right-0 z-50 flex justify-around border-t border-border/60 bg-background/80 backdrop-blur-md px-4 py-2.5 sm:hidden pb-[env(safe-area-inset-bottom)]">
       {NAV_ITEMS.map((item) => {
         const active = isActive(item.to);
         const Icon = item.icon;
