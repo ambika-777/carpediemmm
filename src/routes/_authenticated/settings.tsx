@@ -13,10 +13,7 @@ import { PAGE_STYLES, type PageStyle, DEFAULT_PAGE_STYLE, notebookPreferenceQuer
 import { entriesQueryOptions } from "@/lib/entries";
 
 export const Route = createFileRoute("/_authenticated/settings")({
-  loader: ({ context }) => {
-    const { data } = useQuery(notebookPreferenceQueryOptions);
-    return data;
-  },
+  loader: ({ context }) => context.queryClient.ensureQueryData(notebookPreferenceQueryOptions),
   head: () => ({
     meta: [
       { title: "Settings — Lambent" },
@@ -42,13 +39,14 @@ function SettingsPage() {
   const [exportStatus, setExportStatus] = useState<"idle" | "exporting">("idle");
   const [signOutConfirm, setSignOutConfirm] = useState(false);
 
-  // Fetch user's page style preference
+  const { data: preference } = useQuery(notebookPreferenceQueryOptions);
+
+  // Sync pageStyle from preference when preference changes
   useEffect(() => {
-    const { data: preference } = useQuery(notebookPreferenceQueryOptions);
     if (preference?.page_style) {
       setPageStyleState(preference.page_style);
     }
-  }, []);
+  }, [preference?.page_style]);
 
   // Fetch display name from user metadata
   useEffect(() => {
