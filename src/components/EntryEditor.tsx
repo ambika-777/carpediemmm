@@ -326,7 +326,7 @@ export function EntryEditor({
             <button
               type="button"
               onClick={() => setShowRhymePanel((open) => !open)}
-              className="text-xs text-muted-foreground hover:text-foreground hover:underline transition-colors"
+              className="text-xs text-muted-foreground hover:text-foreground hover:underline transition-colors whitespace-nowrap"
               aria-label={showRhymePanel ? "Hide rhyme panel" : "Show rhyme panel"}
             >
               {showRhymePanel ? "hide rhymes" : "show rhymes"}
@@ -394,7 +394,7 @@ export function EntryEditor({
                   }
                 }}
               >
-                {fontSize} px
+                <span className="whitespace-nowrap">{fontSize} px</span>
               </span>
               <button
                 type="button"
