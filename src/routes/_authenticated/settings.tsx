@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { Feather, LogOut, Sun, Moon, Monitor, Type, TextQuote, KeyRound } from "lucide-react";
+import { LogOut, Sun, Moon, Monitor, Type, TextQuote, KeyRound, PenLine } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
@@ -140,7 +140,7 @@ function SettingsPage() {
   const pageStyleChips: { value: PageStyle; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
     { value: "academic", label: "Academic", icon: TextQuote },
     { value: "vintage", label: "Vintage", icon: Type },
-    { value: "old-fashioned", label: "Old fashioned", icon: Feather },
+    { value: "old-fashioned", label: "Old fashioned", icon: PenLine },
   ];
 
   const fontSizeChips: { value: FontSizeChoice; label: string }[] = [
@@ -160,7 +160,7 @@ function SettingsPage() {
       <header className="border-b border-border/70">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-5 py-4">
           <Link to="/" className="flex items-center gap-2 text-foreground">
-            <Feather className="h-5 w-5 text-primary" />
+            <img src="/logo-mark.png" alt="" className="h-6 w-auto shrink-0" />
             <span className="font-serif text-2xl font-medium tracking-tight">Lambent</span>
           </Link>
         </div>

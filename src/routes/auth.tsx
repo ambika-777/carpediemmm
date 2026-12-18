@@ -127,9 +127,9 @@ function AuthPage() {
     <main className="flex min-h-screen items-center justify-center bg-background px-6 py-12">
       <div className="w-full max-w-sm">
         <div className="mb-10 text-center">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-center gap-2">
               <img
-                src="/logo.png"
+                src="/logo-mark.png"
                 alt="Lambent"
                 className="h-[28px] w-auto"
               />

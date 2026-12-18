@@ -211,3 +211,24 @@ html[data-page-style="old-fashioned"] {
   --font-serif: "IM Fell English", Georgia, serif;
   --font-reading: "IM Fell English", Georgia, serif;
 }
+
+html.dark[data-page-style="vintage"] {
+  --background: oklch(0.35 0.02 78);
+  --card: oklch(0.3 0.018 78);
+  --popover: oklch(0.3 0.018 78);
+  --secondary: oklch(0.4 0.02 76);
+  --muted: oklch(0.4 0.02 76);
+  --accent: oklch(0.35 0.02 70);
+  --font-reading: "Cormorant Garamond", Georgia, serif;
+}
+
+html.dark[data-page-style="old-fashioned"] {
+  --background: oklch(0.3 0.03 82);
+  --card: oklch(0.27 0.025 82);
+  --popover: oklch(0.27 0.025 82);
+  --secondary: oklch(0.35 0.03 78);
+  --muted: oklch(0.35 0.03 78);
+  --accent: oklch(0.32 0.03 72);
+  --font-serif: "IM Fell English", Georgia, serif;
+  --font-reading: "IM Fell English", Georgia, serif;
+}

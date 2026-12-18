@@ -183,7 +183,7 @@ function LibraryPage() {
       <header className="border-b border-border/70">
         <div className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-5 py-5">
           <Link to="/" className="min-w-0 flex items-center gap-2.5 text-foreground">
-            <Feather className="h-5 w-5 text-primary" />
+            <img src="/logo-mark.png" alt="" className="h-6 w-auto shrink-0" />
             <span className="truncate font-serif text-2xl font-medium tracking-tight">Lambent</span>
           </Link>
 
